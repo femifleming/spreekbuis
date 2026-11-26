@@ -71,8 +71,8 @@ set(SB_LIBS SpraakData SbData juce::juce_audio_utils juce::juce_dsp)
 
 juce_add_plugin(Spreekbuis
     VERSION ${PROJECT_VERSION}
-    COMPANY_NAME "FreakiePie"
-    BUNDLE_ID "com.freakiepie.spreekbuis"
+    COMPANY_NAME "Spreekbuis"
+    BUNDLE_ID "com.spreekbuis.spreekbuis"
     PLUGIN_MANUFACTURER_CODE Frkp
     PLUGIN_CODE Sprk
     FORMATS ${SPREEK_FORMATS}

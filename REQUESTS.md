@@ -33,3 +33,9 @@ The user's typed requests, in order. Both plug-ins kept their own log before the
 ## spreekbuis 2.1 (1.0's look again, its own repo)
 
 - 2026-11-19 — "just and only spreekbuis plugins can have the aesthetic that spreekbuis had before, and it can have its own repofor that plugin, outside of faltung. i lided the aesthetic spreekbuis had before." → 2.1.0: the window is Spreekbuis 1.0's again (Helvetica / Menlo, dark rounded panels, orange knobs and buttons, the navy karaoke card, the vowel chart as it was), 1.0's five panels unchanged on the **Klanken** tab; 2.0's speech computer, effects and modulation in the same look on **Spraak + FX** and **Mod**; Sanne in the karaoke card; a plain keyboard at the bottom. The faltung code (Art, Ui, the Inter / Plex fonts) is gone from this repo. Every parameter, preset and session unchanged. The repository is renamed femifleming/spreek → femifleming/spreekbuis (old links redirect); it stays separate from faltung.
+
+## 2026-11-26 — the old project name removed
+
+> remove the old project name from everything on this computer and on github, it was an old name for something, i dont want it to show up next to plugins or anywhere on here or github, everything has its own name now, remove that title from things.
+
+(Each plug-in now lists under its own maker name in hosts; bundle IDs, LV2 URIs, preset/last-patch folders, docs and code follow. The hidden 4-letter manufacturer code is unchanged, so saved sessions still open.)
