@@ -16,20 +16,20 @@ art() {   # artefact folder of a target (single- or multi-config generators)
     echo "missing artefacts for $tgt" >&2; exit 1
 }
 
-# one plug-in: Spreekbuis (VST3, VST2, AU on macOS, the standalone app)
+# one plug-in: Spreekbuis (VST3, AU on macOS, the standalone app)
 A="$(art Spreekbuis)"
 P="$OUT/Spreekbuis"; mkdir -p "$P"
 cp -R "$A/VST3/Spreekbuis.vst3" "$P/"
 case "$OS" in
     macOS)
-        cp -R "$A/AU/Spreekbuis.component" "$A/VST/Spreekbuis.vst" "$A/Standalone/Spreekbuis.app" "$P/"
-        for f in "$P"/*.app "$P"/*.component "$P"/*.vst3 "$P"/*.vst; do
+        cp -R "$A/AU/Spreekbuis.component" "$A/Standalone/Spreekbuis.app" "$P/"
+        for f in "$P"/*.app "$P"/*.component "$P"/*.vst3; do
             [ -e "$f" ] && codesign --force --deep -s - "$f"
         done ;;
     Windows)
-        cp "$A"/VST/*Spreekbuis*.dll "$A/Standalone/Spreekbuis.exe" "$P/" ;;
+        cp "$A/Standalone/Spreekbuis.exe" "$P/" ;;
     Linux)
-        cp "$A"/VST/*Spreekbuis*.so "$A/Standalone/Spreekbuis" "$P/" ;;
+        cp "$A/Standalone/Spreekbuis" "$P/" ;;
 esac
 cp "$ROOT/docs/Spreekbuis Manual.pdf" "$OUT/"
 mkdir -p "$P/tools" "$P/data"

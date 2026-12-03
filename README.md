@@ -70,14 +70,12 @@ are offered (plus the current lesson) and plays are logged for Tongval; elsewher
 
 `SBTest` checks the word bank's layers, `SpraakFull` the speech computer feature by feature, `SpreekTest` what joins them,
 Spreekbuis 1.0 / Spraakmaker 1.0 states (`tests/fixtures`), the state round trip, defaults, stereo and the play log
-(`SpreekTest --shots <dir>` draws every page), `SpreekHostCheck` loads the built VST3 / VST2 / AU like a DAW.
+(`SpreekTest --shots <dir>` draws every page), `SpreekHostCheck` loads the built VST3 / AU like a DAW.
 `-DSPREEK_COPY_AFTER_BUILD=ON` installs the plug-in into the user plug-in folders; macOS universal builds add
-`-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`. VST2 is built with the FST headers (`third_party/vst2-fst`; `-DSPREEK_BUILD_VST2=OFF`
-to skip). Linux needs the usual JUCE packages (see the workflow). Windows: Visual Studio 2022. The speech code (text →
+`-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`. Linux needs the usual JUCE packages (see the workflow). Windows: Visual Studio 2022. The speech code (text →
 phonemes, prosody, the Klatt voice) is in `common/`; the English dictionary is CMUdict (`common/data/LICENSE.cmudict`).
 
 ## Licence
 
-AGPL-3.0 (see LICENSE). CMUdict is BSD-licensed. Inter and IBM Plex Mono: SIL Open Font Licence (`Resources/fonts`). FST
-(VST2 headers): see `third_party/vst2-fst`. The speech computer is an independent homage after the Phonemer by moddict; it is
+AGPL-3.0 (see LICENSE). CMUdict is BSD-licensed. Inter and IBM Plex Mono: SIL Open Font Licence (`Resources/fonts`). The speech computer is an independent homage after the Phonemer by moddict; it is
 not affiliated with, endorsed by or a product of moddict.

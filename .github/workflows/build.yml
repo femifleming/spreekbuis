@@ -62,11 +62,10 @@ jobs:
           echo "== SpraakFull (the speech computer)"; $RUN "$(find_exe SpraakFull)"
           echo "== SpreekTest (what joins them, old sessions, state, stereo, the play log)"; $RUN "$(find_exe SpreekTest)"
           $RUN "$(find_exe SpreekTest)" --shots out/shots
-          echo "== SpreekHostCheck (the built plug-in loaded like a DAW: VST3, VST2, AU; stereo)"
+          echo "== SpreekHostCheck (the built plug-in loaded like a DAW: VST3, AU; stereo)"
           V3="$(find build -path '*Release*' -name 'Spreekbuis.vst3' | head -n 1)"
-          V2="$(find build -path '*_artefacts*/VST/*' \( -name 'Spreekbuis.vst' -o -name '*Spreekbuis.dll' -o -name '*Spreekbuis*.so' \) -not -path '*/Contents/*' | head -n 1)"
-          echo "VST3: $V3  VST2: $V2"; ls build/Spreekbuis_artefacts/*/VST build/Spreekbuis_artefacts/VST 2>/dev/null || true
-          PLUGS=("$V3" "$V2")
+          echo "VST3: $V3"
+          PLUGS=("$V3")
           if [ "$RUNNER_OS" = "macOS" ]; then
             mkdir -p ~/Library/Audio/Plug-Ins/Components
             cp -R "$(find build -path '*Release*' -name 'Spreekbuis.component' | head -n 1)" ~/Library/Audio/Plug-Ins/Components/

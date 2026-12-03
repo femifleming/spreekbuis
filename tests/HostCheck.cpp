@@ -1,6 +1,6 @@
 // SpreekHostCheck — loads the BUILT plug-ins the way a DAW does and checks that they make sound, in stereo.
 //   SpreekHostCheck file.vst3|file.vst|file.component ...
-// For each file: instantiate (VST3 / VST2 / AU), stereo main bus, 48 kHz / 512, host transport playing at 122 bpm.
+// For each file: instantiate (VST3 / AU), stereo main bus, 48 kHz / 512, host transport playing at 122 bpm.
 // Instruments get MIDI (kit notes 36-43, modules / synth: a note every half beat); effects get a drum-like
 // test signal. Prints peak / rms of the main output for: transport playing (no midi), midi notes, and the
 // first three programs. FAIL when the main output is silent.

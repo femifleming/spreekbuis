@@ -16,7 +16,6 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 option(SPREEK_COPY_AFTER_BUILD "Install the plug-in into the user plug-in folders after building" OFF)
 option(SPREEK_LTO "Link-time optimisation for the plug-in (slow links; CI turns it off)" ON)
 option(SPREEK_BUILD_TESTS "Build the offline test tools" ON)
-option(SPREEK_BUILD_VST2 "Also build VST2 (FST headers)" ON)
 
 # ---- JUCE 9.0.5: ./JUCE (symlink or checkout), then JUCE_DIR, then ~/disting-ex-plugins/JUCE, else fetched
 set(JUCE_DIR "" CACHE PATH "JUCE checkout (9.x); empty = look in ./JUCE, ~/disting-ex-plugins/JUCE, or fetch 9.0.5")
@@ -44,10 +43,6 @@ if(APPLE)
     set(SPREEK_FORMATS AU VST3 Standalone)
 else()
     set(SPREEK_FORMATS VST3 Standalone)
-endif()
-if(SPREEK_BUILD_VST2)
-    juce_set_vst2_sdk_path("${CMAKE_CURRENT_SOURCE_DIR}/third_party/vst2-fst")
-    list(APPEND SPREEK_FORMATS VST)
 endif()
 set(SPREEK_DEFS JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0 _USE_MATH_DEFINES=1)
@@ -86,7 +81,6 @@ juce_add_plugin(Spreekbuis
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
     VST3_CATEGORIES Instrument Synth
-    VST2_CATEGORY kPlugCategSynth
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "Audio input (optional) is shaped by the vowel chart and the vocoder."
     COPY_PLUGIN_AFTER_BUILD ${SPREEK_COPY_AFTER_BUILD})
@@ -122,13 +116,10 @@ if(SPREEK_BUILD_TESTS)
     target_compile_definitions(SpraakTest PRIVATE ${SPREEK_DEFS} SPRAAK_TEST=1)
     target_link_libraries(SpraakTest PRIVATE SpraakData juce::juce_audio_formats juce::juce_dsp juce::juce_recommended_config_flags)
 
-    # loads the BUILT plug-in like a DAW and checks that it makes sound, in stereo (VST3, VST2; mac: AU)
+    # loads the BUILT plug-in like a DAW and checks that it makes sound, in stereo (VST3; mac: AU)
     juce_add_console_app(SpreekHostCheck PRODUCT_NAME "SpreekHostCheck")
     target_sources(SpreekHostCheck PRIVATE tests/HostCheck.cpp)
     target_compile_definitions(SpreekHostCheck PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_AU=1 JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0 JUCE_MODAL_LOOPS_PERMITTED=1)
-    if(SPREEK_BUILD_VST2)
-        target_compile_definitions(SpreekHostCheck PRIVATE JUCE_PLUGINHOST_VST=1)
-    endif()
     if(APPLE)
         target_link_libraries(SpreekHostCheck PRIVATE "-framework CoreAudioKit")
     endif()

@@ -39,3 +39,4 @@ The user's typed requests, in order. Both plug-ins kept their own log before the
 > remove the old project name from everything on this computer and on github, it was an old name for something, i dont want it to show up next to plugins or anywhere on here or github, everything has its own name now, remove that title from things.
 
 (Each plug-in now lists under its own maker name in hosts; bundle IDs, LV2 URIs, preset/last-patch folders, docs and code follow. The hidden 4-letter manufacturer code is unchanged, so saved sessions still open.)
+- 2026-12-03 — "delete all vsti plugins everwhere and on github … vst3, AND au for the rest" → VST2 removed from Spreekbuis (build option, FST headers, CI host check, packaging, README, manual); Spreekbuis 2.1.0 released as VST3 + AU + Standalone.
