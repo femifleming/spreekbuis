@@ -2,14 +2,18 @@
 
 # spreekbuis
 
-**Spreekbuis** — Dutch as an instrument, with a speech computer inside. One plug-in (VST3 / VST2 / AU / standalone) for
+**Spreekbuis** — Dutch as an instrument, with a speech computer inside. One plug-in (VST3 / AU / standalone) for
 macOS, Windows and Linux. Its own repository, separate from the faltung suite.
 
-<p align="center"><img src="docs/img/spreekbuis-2.1-1-klanken.png" width="760"></p>
+<p align="center"><img src="docs/img/spreekbuis-2.2-1-klanken.png" width="760"></p>
 
 Until 1.0 this repository shipped two plug-ins, Spreekbuis and Spraakmaker. Since **2.0** they are one instrument. Since
-**2.1** it has Spreekbuis 1.0's own look again (dark panels, orange knobs, the navy karaoke card with Sanne): the 1.0
-panels on the **Klanken** tab, the speech computer and the effects on **Spraak + FX**, the modulation on **Mod**.
+**2.2** it wears the Luftlinie look (three flat dark fields, hairlines, Inter and IBM Plex Mono, one orange; dark only):
+a header strip with the three pages, the karaoke line with Sanne, columns of rows (a name on the left, its value on the
+right) and a footer strip. The 1.0 layers are on the **klanken** page, the speech computer and the effects on
+**spraak + fx**, the modulation on **mod**; every parameter, preset and session is unchanged. A row is dragged (up or to
+the right is more, shift is fine), turned with the wheel, typed after a double-click and reset with alt/option-click; a
+choice opens its list on a click; a switch is a word, `on` or `off`.
 Its layers, each with its own on switch and level:
 
 - **loop** (Klanken) — the Tongval lesson as tempo-synced call and response: karaoke, the English whispered in the answer bars,
@@ -43,7 +47,7 @@ Spraakmaker 1.0 states, preset slots and host preset files (.vstpreset, .auprese
 [releases](https://github.com/femifleming/spreekbuis/releases) (the plug-in in every format, the app, the manual and the voice tools).
 
 **Manual:** [Spreekbuis Manual.pdf](docs/Spreekbuis%20Manual.pdf) (source `docs/manual.html`; `scripts/manuals.sh` re-prints it with Chrome).
-Screenshots: `docs/img/spreekbuis-2.1-*.png` (the three tabs), `docs/img/before/` (1.0's two windows).
+Screenshots: `docs/img/spreekbuis-2.2-*.png` (the three pages), `docs/img/before/` (1.0's two windows).
 
 **The voice.** Spreekbuis plays recorded audio of every course item. Render that voice bank once with
 `tools/render.sh` (`--female` for the woman's bank, `--force` to redo everything). Engines, best first:
@@ -65,7 +69,7 @@ are offered (plus the current lesson) and plays are logged for Tongval; elsewher
 ## Build
 
     cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release        # JUCE 9.0.5: ./JUCE, JUCE_DIR, ~/disting-ex-plugins/JUCE, or fetched
-    cmake --build build --target Spreekbuis_All               # VST3, VST2, Standalone; AU on macOS
+    cmake --build build --target Spreekbuis_All               # VST3, Standalone; AU on macOS
     cmake --build build --target SBTest SpraakTest SpraakFull SpreekTest SpreekHostCheck   # the tests (see .github/workflows/build.yml)
 
 `SBTest` checks the word bank's layers, `SpraakFull` the speech computer feature by feature, `SpreekTest` what joins them,

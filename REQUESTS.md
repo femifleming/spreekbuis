@@ -40,3 +40,9 @@ The user's typed requests, in order. Both plug-ins kept their own log before the
 
 (Each plug-in now lists under its own maker name in hosts; bundle IDs, LV2 URIs, preset/last-patch folders, docs and code follow. The hidden 4-letter manufacturer code is unchanged, so saved sessions still open.)
 - 2026-12-03 — "delete all vsti plugins everwhere and on github … vst3, AND au for the rest" → VST2 removed from Spreekbuis (build option, FST headers, CI host check, packaging, README, manual); Spreekbuis 2.1.0 released as VST3 + AU + Standalone.
+
+## 2026-12-03
+
+> also redesin breekbuis to be in this aesthetic and update and push that, and remove the old versino. make sure these changes dont change the funtionality of the apps and plugins. make sure they all still work.
+
+("this aesthetic" = the Luftlinie look; "breekbuis" = Spreekbuis.) → 2.2.0: the window wears the Luftlinie look (three flat dark fields, hairlines, Inter + IBM Plex Mono embedded again, one orange; dark only): a header strip with the pages klanken / spraak + fx / mod, the karaoke line with Sanne, columns of rows instead of knobs, boxes and buttons (Luftlinie's Theme / Controls code in Spreekbuis's namespace), the matrix as a board, the keys, a footer strip. Looks only: every parameter id, the plug-in codes, the state format, the import of 1.0 states and presets, MIDI, the Orca bridge and the voice banks are untouched; all tests pass as before. The new build replaces the old one in the plug-in folders and /Applications.

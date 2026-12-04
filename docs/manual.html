@@ -5,8 +5,8 @@
 <div class="cover">
   <img class="icon" src="img/icon.png">
   <h1>spreekbuis</h1>
-  <div class="sub">Nederlands als instrument — Dutch as an instrument, with a speech computer inside.<br>VST3 · AU · Standalone · manual v2.1</div>
-  <img class="shot" src="img/spreekbuis-2.1-1-klanken.png">
+  <div class="sub">Nederlands als instrument — Dutch as an instrument, with a speech computer inside.<br>VST3 · AU · Standalone · manual v2.2</div>
+  <img class="shot" src="img/spreekbuis-2.2-1-klanken.png">
   <div class="foot"><span>SPREEKBUIS = SPEAKING TUBE</span><span>COMPANION TO TONGVAL</span></div>
 </div>
 
@@ -66,16 +66,18 @@
 
 <section>
   <h2><span class="n">03</span>The window</h2>
-  <p>The window has Spreekbuis 1.0's look: dark panels, orange knobs and switches, and the navy karaoke card. 2.0's extra layers (the speech computer, the effects, the modulation) sit on panels of their own behind two more tabs, so the 1.0 panels stay exactly where they were.</p>
+  <p>Since 2.2 the window wears the Luftlinie look: three flat dark fields, hairlines, two typefaces (Inter for names and sentences, IBM Plex Mono for every number and label) and one orange, which always means "this one". There are no knobs and no boxes: every control is a <b>row</b>, its name on the left and its value on the right. The layers and what they do are as they were; 1.0's five layers are the five columns of the first page.</p>
   <table>
     <tr><th>Area</th><th>What it shows / does</th></tr>
-    <tr><td>Top</td><td>The bank's status, <b>Man / Vrouw</b> (one switch for the recorded words, the vowel chart and the speech computer), the preset menu, <b>Alle items</b> and <b>Herlaad</b> (re-read your Tongval progress).</td></tr>
-    <tr><td>Navy card</td><td>What is being said: the item the loop plays (kind and lesson, the Dutch with the current word highlighted in yellow, the English underneath), and on the bottom line the speech computer's word and phoneme, or what you are typing. Sanne, the pixel tutor from Tongval, mouths the phonemes.</td></tr>
-    <tr><td>Tabs</td><td><b>Klanken</b>: 1.0's five panels, LOOP, WOLK, KLINKER, G and ORCA + UIT (master, ruimte and toetsen). <b>Spraak + FX</b>: the speech computer (SPRAAK, trigger + bron, motor) and the effects. <b>Mod</b>: four LFOs, the matrix and the macros. <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> switch tabs.</td></tr>
-    <tr><td>Panels</td><td>Each layer's orange button switches it on; its <b>Niveau</b> knob is its level.</td></tr>
-    <tr><td>Bottom</td><td>A keyboard you can click (<b>&lt;</b> <b>&gt;</b> shift the octave), the Orca messages and the version.</td></tr>
+    <tr><td>Header</td><td>The name, the three pages (<b>klanken</b>, <b>spraak + fx</b>, <b>mod</b>; the one you are on is the orange block), the bank's status and the page counter.</td></tr>
+    <tr><td>Stem + bank</td><td>Beside the karaoke line: <b>Stem</b>, man or vrouw (one switch for the recorded words, the vowel chart and the speech computer), <b>Preset</b> (a click opens the preset menu), <b>Alle items</b> and <b>Herlaad</b> (re-read your Tongval progress).</td></tr>
+    <tr><td>Karaoke line</td><td>What is being said: the item the loop plays (kind and lesson, the Dutch with the current word as an orange block, the English underneath), and on the bottom line the speech computer's word and phoneme, or what you are typing. Sanne, the pixel tutor from Tongval, mouths the phonemes.</td></tr>
+    <tr><td>Pages</td><td><b>klanken</b>: 1.0's five layers as five columns, LOOP, WOLK, KLINKER, G and ORCA + UIT (master, ruimte and toetsen). <b>spraak + fx</b>: the speech computer (SPRAAK, trigger + bron, motor) and the effects. <b>mod</b>: four LFOs, the matrix (a board: bron, doel, diepte, knop) and the macros. <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> switch pages.</td></tr>
+    <tr><td>Columns</td><td>A layer's name at the top of its column is its switch (click: <b>on</b> / <b>off</b>; an orange bar marks a layer that is on); its <b>Niveau</b> row is its level.</td></tr>
+    <tr><td>Rows</td><td>A <b>value</b>: drag it (up or to the right is more; hold <span class="kbd">shift</span> for fine), turn the wheel, double-click to type a number, <span class="kbd">alt</span>-click to reset. A <b>choice</b>: click for its list, or drag / wheel to step. A <b>switch</b>: click. The row under the pointer turns orange. Where this manual says knob, box or button, it means that row.</td></tr>
+    <tr><td>Bottom</td><td>A keyboard you can click (<b>&lt;</b> <b>&gt;</b> shift the octave), and the footer strip: the Orca messages, the typing hint and the version.</td></tr>
   </table>
-  <div class="pages cols"><img class="shot" src="img/spreekbuis-2.1-2-spraak.png"><img class="shot" src="img/spreekbuis-2.1-3-mod.png"></div>
+  <div class="pages cols"><img class="shot" src="img/spreekbuis-2.2-2-spraak.png"><img class="shot" src="img/spreekbuis-2.2-3-mod.png"></div>
 </section>
 <section>
   <h2><span class="n">04</span>Your word bank and Tongval</h2>
@@ -125,7 +127,7 @@
   </table>
 </section><section>
   <h2><span class="n">07</span>Klinker — the vowel chart</h2>
-  <img class="shot" src="img/spreekbuis-2.1-1-klanken.png"><p>A formant filter whose XY pad is the Dutch vowel chart, the same one linguists use: <b>left–right</b> is front–back of the tongue, <b>top–bottom</b> is closed–open mouth. Drag the dot to <span class="ipa">y</span> (the <i>uu</i> of <i>muur</i>) or <span class="ipa">ø</span> (the <i>eu</i> of <i>neus</i>) and you hear exactly the vowels Lesson 0 teaches, from a saw wave, noise or your own audio.</p>
+  <img class="shot" src="img/spreekbuis-2.2-1-klanken.png"><p>A formant filter whose XY pad is the Dutch vowel chart, the same one linguists use: <b>left–right</b> is front–back of the tongue, <b>top–bottom</b> is closed–open mouth. Drag the dot to <span class="ipa">y</span> (the <i>uu</i> of <i>muur</i>) or <span class="ipa">ø</span> (the <i>eu</i> of <i>neus</i>) and you hear exactly the vowels Lesson 0 teaches, from a saw wave, noise or your own audio.</p>
   <table>
     <tr><th>Chart symbol</th><th>Dutch spelling</th><th>Example</th></tr>
     <tr><td class="ipa">i · y · u</td><td>ie · uu · oe</td><td>niet · muur · boek</td></tr>
@@ -161,7 +163,7 @@
   </table>
 </section><section>
   <h2><span class="n">09</span>Spraak — the speech computer</h2>
-  <img class="shot" src="img/spreekbuis-2.1-2-spraak.png">
+  <img class="shot" src="img/spreekbuis-2.2-2-spraak.png">
   <p>A speech computer: every word is synthesised phoneme by phoneme by a Klatt-style formant voice, so you can bend pitch, mouth size, speed, intonation and emotion, play it as a chord, run it through a vocoder or chop it into single phonemes. Switch it on with <b>SPRAAK</b> on the Spraak + FX tab. Typing in the field (or anywhere in the window) and pressing <span class="kbd">enter</span>, the <b>Spreek</b> button and Orca's <code>;=</code> and <code>;!</code> make it speak even while the layer is off.</p>
   <h3>Stem (the voice)</h3>
   <table>
@@ -226,7 +228,7 @@
 
 <section>
   <h2><span class="n">12</span>Modulation</h2>
-  <img class="shot" src="img/spreekbuis-2.1-3-mod.png">
+  <img class="shot" src="img/spreekbuis-2.2-3-mod.png">
   <p>Four LFOs (0.01–20 Hz; sin, tri, saw, sqr, s&amp;h), four matrix slots (source → destination, depth −1…+1, each with its own automatable <i>knop</i>) and three macros m1–m3 with their own destinations.</p>
   <table>
     <tr><th></th><th>What there is</th></tr>

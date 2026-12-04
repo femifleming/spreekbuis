@@ -3,12 +3,6 @@
 #include "Phonemes.h"
 
 using namespace sbui;
-using SA = juce::AudioProcessorValueTreeState::SliderAttachment;
-using BA = juce::AudioProcessorValueTreeState::ButtonAttachment;
-using CA = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
-
-juce::Font sbui::sans(float h, bool bold) { return juce::Font(juce::FontOptions("Helvetica Neue", h, bold ? juce::Font::bold : juce::Font::plain)); }
-juce::Font sbui::mono(float h) { return juce::Font(juce::FontOptions("Menlo", h, juce::Font::plain)); }
 
 namespace {
 double now() { return juce::Time::getMillisecondCounterHiRes() * 0.001; }
@@ -19,152 +13,131 @@ juce::String noteName(int n) {
 }
 } // namespace
 
-// ---------------------------------------------------------------- look (1.0's)
+// ---------------------------------------------------------------- what JUCE draws by itself, flat
 Look::Look() {
-    setColour(juce::Label::textColourId, ink);
-    setColour(juce::ComboBox::textColourId, ink);
-    setColour(juce::ComboBox::backgroundColourId, card);
-    setColour(juce::ComboBox::outlineColourId, soft);
-    setColour(juce::ComboBox::arrowColourId, ink);
-    setColour(juce::PopupMenu::backgroundColourId, card);
-    setColour(juce::PopupMenu::textColourId, ink);
-    setColour(juce::PopupMenu::highlightedBackgroundColourId, orange);
-    setColour(juce::PopupMenu::highlightedTextColourId, dark);
-    setColour(juce::PopupMenu::headerTextColourId, mute);
-    setColour(juce::TextEditor::backgroundColourId, card);
-    setColour(juce::TextEditor::textColourId, ink);
-    setColour(juce::TextEditor::outlineColourId, soft);
-    setColour(juce::TextEditor::focusedOutlineColourId, orange);
-    setColour(juce::TextEditor::highlightColourId, orange.withAlpha(0.4f));
-    setColour(juce::TextEditor::highlightedTextColourId, ink);
-    setColour(juce::CaretComponent::caretColourId, orange);
-    setColour(juce::ResizableWindow::backgroundColourId, paper);
-    setColour(juce::Slider::textBoxTextColourId, mute);
-    setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
-    setColour(juce::TooltipWindow::backgroundColourId, card);
-    setColour(juce::TooltipWindow::textColourId, ink);
-    setColour(juce::TooltipWindow::outlineColourId, soft);
-    setColour(juce::ScrollBar::thumbColourId, soft);
+    setColour(juce::Label::textColourId, col::ink);
+    setColour(juce::PopupMenu::backgroundColourId, col::night);
+    setColour(juce::PopupMenu::textColourId, col::ink);
+    setColour(juce::PopupMenu::highlightedBackgroundColourId, col::orange);
+    setColour(juce::PopupMenu::highlightedTextColourId, col::onOrange);
+    setColour(juce::PopupMenu::headerTextColourId, col::dimInk);
+    setColour(juce::TextEditor::backgroundColourId, col::night);
+    setColour(juce::TextEditor::textColourId, col::ink);
+    setColour(juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
+    setColour(juce::TextEditor::focusedOutlineColourId, col::orange);
+    setColour(juce::TextEditor::highlightColourId, col::orange);
+    setColour(juce::TextEditor::highlightedTextColourId, col::onOrange);
+    setColour(juce::CaretComponent::caretColourId, col::ink);
+    setColour(juce::ResizableWindow::backgroundColourId, col::grey);
+    setColour(juce::TooltipWindow::backgroundColourId, col::ink);
+    setColour(juce::TooltipWindow::textColourId, col::night);
+    setColour(juce::TooltipWindow::outlineColourId, juce::Colours::transparentBlack);
+    setColour(juce::ScrollBar::thumbColourId, col::dim);
+    setColour(juce::TextButton::buttonColourId, col::paper);
+    setColour(juce::TextButton::textColourOffId, col::ink);
 }
-void Look::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h, float pos, float a0, float a1, juce::Slider&) {
-    auto r = juce::Rectangle<float>((float) x, (float) y, (float) w, (float) h).reduced(4);
-    float d = std::min(r.getWidth(), r.getHeight());
-    auto c = r.withSizeKeepingCentre(d, d);
-    g.setColour(card.brighter(0.06f)); g.fillEllipse(c);
-    g.setColour(soft.brighter(0.25f)); g.drawEllipse(c, 2.0f);
-    float ang = a0 + pos * (a1 - a0);
-    juce::Path arc;
-    arc.addCentredArc(c.getCentreX(), c.getCentreY(), d / 2 - 5, d / 2 - 5, 0, a0, ang, true);
-    g.setColour(orange); g.strokePath(arc, juce::PathStrokeType(3.5f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
-    g.setColour(ink);
-    auto p = c.getCentre().getPointOnCircumference(d / 2 - 9, ang);
-    g.drawLine({ c.getCentre(), p }, 2.2f);
+void Look::drawPopupMenuBackground(juce::Graphics& g, int w, int h) {
+    g.fillAll(col::night);
+    g.setColour(col::hair); g.drawRect(0, 0, w, h, 1);
+}
+void Look::drawPopupMenuItem(juce::Graphics& g, const juce::Rectangle<int>& area, bool isSeparator, bool isActive, bool isHighlighted, bool isTicked,
+                             bool hasSubMenu, const juce::String& text, const juce::String& shortcut, const juce::Drawable*, const juce::Colour*) {
+    if (isSeparator) { g.setColour(col::hair); g.fillRect(area.getX(), area.getCentreY(), area.getWidth(), 1); return; }
+    const bool hot = isHighlighted && isActive;
+    if (hot) { g.setColour(col::orange); g.fillRect(area); }
+    else if (isTicked) { g.setColour(col::orange); g.fillRect(area.getX(), area.getY(), 3, area.getHeight()); }   // the one that is chosen: a bar on its left
+    g.setColour(hot ? col::onOrange : col::ink.withAlpha(isActive ? 1.0f : 0.45f));
+    g.setFont(mono(13));
+    const auto r = area.reduced(12, 0);
+    g.drawText(text, r, juce::Justification::centredLeft, true);
+    if (hasSubMenu) g.drawText(">", r, juce::Justification::centredRight, false);
+    else if (shortcut.isNotEmpty()) g.drawText(shortcut, r, juce::Justification::centredRight, false);
+}
+void Look::drawPopupMenuSectionHeader(juce::Graphics& g, const juce::Rectangle<int>& area, const juce::String& name) {
+    g.setColour(col::dimInk); g.setFont(sbui::label(10));
+    g.drawText(name.toLowerCase(), area.reduced(12, 0), juce::Justification::centredLeft, true);
+}
+void Look::getIdealPopupMenuItemSize(const juce::String& text, bool isSeparator, int, int& w, int& h) {
+    if (isSeparator) { w = 50; h = 9; return; }
+    h = 24; w = (int) std::ceil(width(mono(13), text)) + 52;
 }
 void Look::drawButtonBackground(juce::Graphics& g, juce::Button& b, const juce::Colour&, bool over, bool down) {
-    auto r = b.getLocalBounds().toFloat().reduced(1);
-    bool on = b.getToggleState();
-    g.setColour(on ? orange : (over || down ? hover : card));
-    g.fillRoundedRectangle(r, 5);
-    g.setColour(on ? orange : soft.brighter(0.2f)); g.drawRoundedRectangle(r, 5, 1.6f);
+    g.setColour(down ? col::ink : over || b.getToggleState() ? col::orange : col::paper);
+    g.fillRect(b.getLocalBounds());
 }
-void Look::drawButtonText(juce::Graphics& g, juce::TextButton& b, bool, bool) {
-    g.setColour(b.getToggleState() ? dark : ink);
-    g.setFont(sans(12.5f, true));
+void Look::drawButtonText(juce::Graphics& g, juce::TextButton& b, bool over, bool down) {
+    g.setColour(down ? col::night : over || b.getToggleState() ? col::onOrange : col::ink);
+    g.setFont(sans(13));
     g.drawText(b.getButtonText(), b.getLocalBounds(), juce::Justification::centred);
 }
-void Look::drawComboBox(juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox&) {
-    auto r = juce::Rectangle<float>(0, 0, (float) w, (float) h).reduced(1);
-    g.setColour(card); g.fillRoundedRectangle(r, 5);
-    g.setColour(soft.brighter(0.2f)); g.drawRoundedRectangle(r, 5, 1.6f);
-    g.setColour(ink);
-    juce::Path t; float cx = (float) w - 12, cy = (float) h / 2;
-    t.addTriangle(cx - 4, cy - 2, cx + 4, cy - 2, cx, cy + 3);
-    g.fillPath(t);
+void Look::fillTextEditorBackground(juce::Graphics& g, int, int, juce::TextEditor& e) { g.fillAll(e.findColour(juce::TextEditor::backgroundColourId)); }
+void Look::drawTextEditorOutline(juce::Graphics& g, int w, int h, juce::TextEditor& e) {
+    if (e.hasKeyboardFocus(true) && !e.isReadOnly()) { g.setColour(e.findColour(juce::TextEditor::focusedOutlineColourId)); g.drawRect(0, 0, w, h, 1); }
+}
+void Look::drawScrollbar(juce::Graphics& g, juce::ScrollBar&, int x, int y, int w, int h, bool vertical, int thumbStart, int thumbSize, bool, bool) {
+    g.setColour(col::dim);
+    if (vertical) g.fillRect(x + w - 4, thumbStart, 3, thumbSize); else g.fillRect(thumbStart, y + h - 4, thumbSize, 3);
+}
+juce::Rectangle<int> Look::getTooltipBounds(const juce::String& tip, juce::Point<int> pos, juce::Rectangle<int> parent) {
+    const int w = std::min(560, (int) std::ceil(width(mono(11), tip)) + 16), h = 20;
+    return juce::Rectangle<int>(pos.x > parent.getCentreX() ? pos.x - (w + 12) : pos.x + 24, pos.y > parent.getCentreY() ? pos.y - (h + 6) : pos.y + 6, w, h)
+        .constrainedWithin(parent);
+}
+void Look::drawTooltip(juce::Graphics& g, const juce::String& text, int w, int h) {
+    g.fillAll(col::ink);
+    g.setColour(col::night); g.setFont(mono(11));
+    g.drawText(text, juce::Rectangle<int>(0, 0, w, h).reduced(8, 0), juce::Justification::centredLeft, true);
+}
+void Look::drawCornerResizer(juce::Graphics& g, int w, int h, bool, bool) {
+    g.setColour(col::dim);   // three small squares in the corner
+    g.fillRect(w - 5, h - 5, 2, 2); g.fillRect(w - 9, h - 5, 2, 2); g.fillRect(w - 5, h - 9, 2, 2);
 }
 
-// ---------------------------------------------------------------- widgets (1.0's)
+// ---------------------------------------------------------------- widgets
 namespace {
-struct Knob : juce::Component {
-    juce::Slider s { juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow };
-    juce::String name;
-    std::unique_ptr<SA> att;
-    Knob(SpreekbuisProcessor& p, const char* id, juce::String label) : name(std::move(label)) {
-        s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 74, 14);
-        s.setColour(juce::Slider::textBoxTextColourId, mute);
-        addAndMakeVisible(s);
-        s.setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
-        s.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
-        auto* rp = p.apvts.getParameter(id);
-        att = std::make_unique<SA>(p.apvts, id, s);
-        const juce::String sid(id);
-        if (sid == "loop_note" || sid == "root") s.textFromValueFunction = [](double v) { return noteName((int) std::lround(v)); };
-        else if (sid == "list") s.textFromValueFunction = [](double v) { return juce::String((int) std::lround(v)).paddedLeft('0', 2); };
-        else if (sid == "down") s.textFromValueFunction = [](double v) { return "1/" + juce::String((int) std::lround(v)); };
-        else if (rp != nullptr && rp->getVersionHint() >= 2)   // the speech computer's: as its parameters say them
-            s.textFromValueFunction = [rp](double v) { return rp->getText(rp->convertTo0to1((float) v), 12); };
-        else   // 1.0's numbers
-            s.textFromValueFunction = [](double v) { return std::abs(v) >= 100 || (std::abs(v) >= 10 && v == std::floor(v)) ? juce::String((int) std::lround(v)) : juce::String(v, std::abs(v) >= 10 ? 1 : 2); };
-        s.updateText();
-    }
-    void paint(juce::Graphics& g) override { g.setColour(ink); g.setFont(sans(11.5f, true)); g.drawText(name, getLocalBounds().removeFromTop(14), juce::Justification::centred); }
-    void resized() override { s.setBounds(getLocalBounds().withTrimmedTop(14)); }
-};
-
-struct Toggle : juce::TextButton {
-    std::unique_ptr<BA> att;
-    Toggle(SpreekbuisProcessor& p, const char* id, juce::String t) : juce::TextButton(t) {
-        setClickingTogglesState(true);
-        att = std::make_unique<BA>(p.apvts, id, *this);
-    }
-};
-
-struct Choice : juce::Component {
-    juce::ComboBox box; juce::String name; std::unique_ptr<CA> att;
-    Choice(SpreekbuisProcessor& p, const char* id, juce::String label) : name(std::move(label)) {
-        const juce::String sid(id);
-        if (auto* c = dynamic_cast<juce::AudioParameterChoice*>(p.apvts.getParameter(id))) box.addItemList(c->choices, 1);
-        else if (auto* ip = dynamic_cast<juce::AudioParameterInt*>(p.apvts.getParameter(id)))
-            for (int v = ip->getRange().getStart(); v <= ip->getRange().getEnd(); ++v) {
-                juce::String t(v);
-                if (v == 0 && sid == "loop_unit") t = "current (Tongval)";
-                if (sid == "chord") t = sm::prm::kChord[juce::jlimit(0, 9, v - 1)];
-                box.addItem(t, v - ip->getRange().getStart() + 1);
-            }
-        addAndMakeVisible(box);
-        att = std::make_unique<CA>(p.apvts, id, box);
-    }
-    void paint(juce::Graphics& g) override { g.setColour(mute); g.setFont(mono(10.5f)); g.drawText(name.toUpperCase(), getLocalBounds().removeFromTop(14), juce::Justification::centredLeft); }
-    void resized() override { box.setBounds(getLocalBounds().withTrimmedTop(15)); }
-};
+// the value of what was a knob, said as it always was
+std::function<juce::String()> knobText(const juce::String& sid, juce::RangedAudioParameter* rp) {
+    auto val = [rp] { return (double) rp->convertFrom0to1(rp->getValue()); };
+    if (sid == "loop_note" || sid == "root") return [val] { return noteName((int) std::lround(val())); };
+    if (sid == "list") return [val] { return juce::String((int) std::lround(val())).paddedLeft('0', 2); };
+    if (sid == "down") return [val] { return "1/" + juce::String((int) std::lround(val())); };
+    if (rp->getVersionHint() >= 2)   // the speech computer's: as its parameters say them
+        return [rp] { return rp->getText(rp->getValue(), 12); };
+    return [val] {   // 1.0's numbers
+        const double v = val();
+        return std::abs(v) >= 100 || (std::abs(v) >= 10 && v == std::floor(v)) ? juce::String((int) std::lround(v)) : juce::String(v, std::abs(v) >= 10 ? 1 : 2);
+    };
+}
 
 // a line or two of quiet mono text that says how things stand
 struct Info : juce::Component {
-    std::function<juce::String()> get; juce::Colour col;
-    Info(std::function<juce::String()> f, juce::Colour c = mute) : get(std::move(f)), col(c) { setInterceptsMouseClicks(false, false); }
+    std::function<juce::String()> get; juce::Colour colour;
+    std::function<juce::Colour()> liveColour;
+    Info(std::function<juce::String()> f, juce::Colour c = col::dimInk) : get(std::move(f)), colour(c) { setInterceptsMouseClicks(false, false); }
     void paint(juce::Graphics& g) override {
-        g.setColour(col); g.setFont(mono(10.5f));
+        g.setColour(liveColour ? liveColour() : colour); g.setFont(mono(10.5f));
         g.drawFittedText(get(), getLocalBounds(), juce::Justification::topLeft, std::max(1, getHeight() / 13), 1.0f);
     }
 };
 
-// ---------------------------------------------------------------- the karaoke card: the item you are hearing, word by word; Sanne says the speech computer
+// ---------------------------------------------------------------- the karaoke line: the item you are hearing, word by word; Sanne says the speech computer
 struct Karaoke : juce::Component {
     SpreekbuisProcessor& p;
     juce::String typed; bool typing = false;
     float time = 0;
-    explicit Karaoke(SpreekbuisProcessor& pr) : p(pr) {}
+    explicit Karaoke(SpreekbuisProcessor& pr) : p(pr) { setInterceptsMouseClicks(false, false); }
 
+    // Sanne: her pixels are set in a small picture, which is then drawn large without smoothing (no seams at any window size)
     void paintSanne(juce::Graphics& g, float x0, float y0, float px) {
         namespace sn = sm::sanne;
+        juce::Image img(juce::Image::ARGB, sn::W, sn::H, true);
         const bool blink = std::fmod(time, 3.7f) < 0.13f;
         const auto& spr = blink ? sn::eyesClosed : sn::eyesOpen;
         for (int py = 0; py < sn::H; ++py)
             for (int qx = 0; qx < sn::W; ++qx) {
                 const char c = spr[py][qx];
                 const int v = c <= '9' ? c - '0' : c - 'a' + 10;
-                if (v <= 0) continue;
-                g.setColour(navy.darker(0.6f).interpolatedWith(ink, (float) v / 15.0f));
-                g.fillRect(x0 + (float) qx * px, y0 + (float) py * px, px, px);
+                if (v > 0) img.setPixelAt(qx, py, col::night.interpolatedWith(col::ink, (float) v / 15.0f));
             }
         sn::Viseme vis = sn::Rest;
         const float lvl = juce::jlimit(0.0f, 1.0f, p.meter() * 9.0f);
@@ -176,73 +149,81 @@ struct Karaoke : juce::Component {
             for (int c = 0; c < m.w; ++c) {
                 const char k = m.rows[r][c];
                 if (k == '.') continue;
-                g.setColour(k == 'L' ? navy.darker(0.6f).interpolatedWith(ink, 0.42f) : k == 'T' ? juce::Colours::white : dark);
-                g.fillRect(x0 + (float) (mx + c) * px, y0 + (float) (my + r) * px, px, px);
+                img.setPixelAt(mx + c, my + r, k == 'L' ? col::night.interpolatedWith(col::ink, 0.42f) : k == 'T' ? juce::Colours::white : col::night);
             }
+        juce::Graphics::ScopedSaveState ss(g);
+        g.setImageResamplingQuality(juce::Graphics::lowResamplingQuality);
+        g.drawImage(img, juce::Rectangle<float>(x0, y0, (float) sn::W * px, (float) sn::H * px));
     }
 
     void paint(juce::Graphics& g) override {
         auto r = getLocalBounds().toFloat();
-        g.setColour(navy); g.fillRoundedRectangle(r, 8);
-        // Sanne in the corner, standing on the card's floor
+        g.fillAll(col::night);
+        // Sanne at the right, standing on the floor of the field
         const float px = 2.5f, sw = sm::sanne::W * px, sh = sm::sanne::H * px;
-        {
-            juce::Graphics::ScopedSaveState ss(g);
-            juce::Path clip; clip.addRoundedRectangle(r, 8); g.reduceClipRegion(clip);
-            paintSanne(g, r.getRight() - sw - 22, r.getBottom() - sh, px);
-        }
-        auto inner = getLocalBounds().reduced(24, 14);
-        inner.removeFromRight((int) sw + 30);
+        paintSanne(g, r.getRight() - sw - 22, r.getBottom() - sh, px);
+        auto inner = getLocalBounds().withTrimmedLeft(16).withTrimmedTop(14).withTrimmedBottom(12);
+        inner.removeFromRight((int) sw + 44);
         auto bottom = inner.removeFromBottom(18);
-        const auto white = juce::Colours::white;
         auto b = p.uiBank();
         int item = p.shownItem.load(), word = p.shownWord.load();
-        g.setColour(white.withAlpha(0.55f)); g.setFont(mono(11));
+        g.setColour(col::dimInk); g.setFont(sbui::label(10));
         if (!b || !b->manifestFound) {
-            g.drawText("KARAOKE", inner.removeFromTop(16), juce::Justification::centredLeft);
-            g.setColour(white); g.setFont(sans(26, true));
+            g.drawText("karaoke", inner.removeFromTop(16), juce::Justification::centredLeft);
+            g.setColour(col::ink); g.setFont(sans(26, true));
             g.drawFittedText(b ? (b->status.isNotEmpty() ? b->status : juce::String("Geen stemmen - run tools/render.sh")) : U("Laden\xe2\x80\xa6"), inner, juce::Justification::centredLeft, 2);
         } else if (item < 0 || item >= (int) b->items.size()) {
-            g.drawText("LES " + juce::String(b->unit) + " - DRUK OP PLAY OF EEN TOETS", inner.removeFromTop(16), juce::Justification::centredLeft);
-            g.setColour(white); g.setFont(sans(40, true));
-            g.drawText("spreekbuis", inner, juce::Justification::centredLeft);
+            g.drawText("les " + juce::String(b->unit) + "  druk op play of een toets", inner.removeFromTop(16), juce::Justification::centredLeft);
+            g.setColour(col::ink); g.setFont(sans(48, true));
+            const float y = (float) inner.getY() + 4;
+            g.drawText("spreekbuis", juce::Rectangle<float>((float) inner.getX(), y, (float) inner.getWidth(), 48 * 1.2f), juce::Justification::centredLeft);
+            g.setColour(col::dimInk); g.setFont(sans(17));
+            g.drawText("Nederlands als instrument", juce::Rectangle<float>((float) inner.getX(), y + 48 * 1.3f, (float) inner.getWidth(), 24), juce::Justification::centredLeft, true);
         } else {
             auto& it = b->items[(size_t) item];
-            juce::String kind = it.kind == "w" || it.kind == "w0" ? "WOORD" : it.kind == "s" ? "ZIN" : "GESPREK";
-            g.drawText(kind + " - LES " + juce::String(it.unit), inner.removeFromTop(16), juce::Justification::centredLeft);
-            // words, highlighted as they are spoken (as large as fits on one line)
+            juce::String kind = it.kind == "w" || it.kind == "w0" ? "woord" : it.kind == "s" ? "zin" : "gesprek";
+            g.drawText(kind + "  les " + juce::String(it.unit), inner.removeFromTop(16), juce::Justification::centredLeft);
+            // words, marked as they are spoken (as large as fits on one line)
             float size = it.nl.length() > 40 ? 30.0f : it.nl.length() > 22 ? 38.0f : 48.0f;
-            auto widthAt = [&](float sz) { auto f = sans(sz, true); float w = 0; for (auto& wd : it.words) w += juce::GlyphArrangement::getStringWidth(f, wd + " "); return w; };
+            auto widthAt = [&](float sz) { auto f = sans(sz, true); float w = 0; for (auto& wd : it.words) w += width(f, wd + " "); return w; };
             while (size > 18 && widthAt(size) > (float) inner.getWidth()) size -= 2;
             auto f = sans(size, true);
             float x = (float) inner.getX(), y = (float) inner.getY() + 4;
             for (int i = 0; i < it.words.size(); ++i) {
                 auto w = it.words[i];
-                float ww = juce::GlyphArrangement::getStringWidth(f, w + " ");
+                float ww = width(f, w + " ");
                 bool lit = i == word;
-                if (lit) { g.setColour(yellow); g.fillRoundedRectangle(x - 4, y, juce::GlyphArrangement::getStringWidth(f, w) + 8, size * 1.18f, 5); }
-                g.setColour(lit ? dark : (word >= 0 && i < word ? white.withAlpha(0.6f) : white));
+                if (lit) { g.setColour(col::orange); g.fillRect(juce::Rectangle<float>(x - 4, y, width(f, w) + 8, size * 1.18f).toNearestInt()); }
+                g.setColour(lit ? col::onOrange : (word >= 0 && i < word ? col::dim : col::ink));
                 g.setFont(f);
                 g.drawText(w, juce::Rectangle<float>(x, y, ww + 10, size * 1.2f), juce::Justification::centredLeft);
                 x += ww;
             }
-            g.setColour(white.withAlpha(0.7f)); g.setFont(sans(17));
+            g.setColour(col::dimInk); g.setFont(sans(17));
             g.drawText(it.en, juce::Rectangle<float>((float) inner.getX(), y + size * 1.3f, (float) inner.getWidth(), 24), juce::Justification::centredLeft, true);
         }
         // the speech computer's line: what is typed, or what it says
-        g.setFont(mono(11));
+        const auto mf = mono(11);
+        g.setFont(mf);
         if (typing) {
-            g.setColour(yellow);
-            g.drawText("> " + typed + ((int) (time * 3.0f) % 2 ? "_" : " "), bottom, juce::Justification::centredLeft, true);
+            const juce::String s = "> " + typed;
+            g.setColour(col::ink);
+            g.drawText(s, bottom, juce::Justification::centredLeft, true);
+            if ((int) (time * 3.0f) % 2)   // a block cursor
+                g.fillRect((float) bottom.getX() + std::min((float) bottom.getWidth() - 7, width(mf, s) + 2), (float) bottom.getY() + 3, 6.0f, 12.0f);
         } else {
             const auto d = p.display();
             const bool spraakOn = *p.apvts.getRawParameterValue("spraak_on") > 0.5f;
-            g.setColour(white.withAlpha(spraakOn || p.speaking() ? 0.9f : 0.5f));
-            juce::String s("SPRAAK ");
-            if (p.speaking()) s << "- /" << juce::String::fromUTF8(sm::phon(d.phon).id) << "/ - " << juce::String::fromUTF8(d.word);
-            else if (spraakOn) s << "- typ iets + enter";
-            else s << "uit - typ iets + enter";
+            const bool live = spraakOn || p.speaking();
+            g.setColour(live ? col::ink : col::dim);
+            juce::String s("spraak  ");
+            if (!p.speaking()) s << (spraakOn ? "typ iets + enter" : "uit  typ iets + enter");
             g.drawText(s, bottom, juce::Justification::centredLeft, true);
+            if (p.speaking()) {   // the phoneme and the word, in the face that has the phonetic letters
+                g.setFont(sans(12.5f));
+                g.drawText("/" + juce::String::fromUTF8(sm::phon(d.phon).id) + "/  " + juce::String::fromUTF8(d.word), bottom.withTrimmedLeft((int) width(mf, s)),
+                           juce::Justification::centredLeft, true);
+            }
         }
     }
 };
@@ -263,47 +244,49 @@ struct VowelPad : juce::Component {
         return { x, y };
     }
     void paint(juce::Graphics& g) override {
-        g.setColour(paper); g.fillRoundedRectangle(getLocalBounds().toFloat(), 6);
-        g.setColour(soft); g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(0.5f), 6, 1);
+        g.fillAll(col::night);
+        // the chart's own shape (front vowels spread wider than open ones)
         juce::Path tr; tr.startNewSubPath(toPx(0, 0)); tr.lineTo(toPx(1, 0)); tr.lineTo(toPx(1, 1)); tr.lineTo(toPx(0, 1)); tr.closeSubPath();
-        g.setColour(soft); g.strokePath(tr, juce::PathStrokeType(1.5f));
+        g.setColour(col::ink.withAlpha(0.22f)); g.strokePath(tr, juce::PathStrokeType(1.0f));
         int glide = (int) *p.apvts.getRawParameterValue("vowel_glide");
-        if (glide > 0) {
+        if (glide > 0) {   // the diphthong: from the open square to the filled one
             auto& gl = sb::glides()[(size_t) glide - 1];
-            g.setColour(orange.withAlpha(0.6f));
-            juce::Path a; a.addArrow({ toPx(gl.x0, gl.y0), toPx(gl.x1, gl.y1) }, 2.5f, 10, 10);
-            g.fillPath(a);
+            const auto a = toPx(gl.x0, gl.y0), b = toPx(gl.x1, gl.y1);
+            dashedLine(g, { a, b }, col::orange, 3, 3, 1);
+            handle(g, a.x, a.y, col::orange, 7);
+            g.setColour(col::orange); g.fillRect(b.x - 3.5f, b.y - 3.5f, 7.0f, 7.0f);
         }
+        // where the pad is: guides through it, and an orange square
+        const auto dot = toPx(p.padX.load(), p.padY.load());
+        const auto full = getLocalBounds().toFloat();
+        g.setColour(col::ink.withAlpha(0.13f));
+        g.fillRect(full.getX(), std::floor(dot.y), full.getWidth(), 1.0f);
+        g.fillRect(std::floor(dot.x), full.getY(), 1.0f, full.getHeight());
         g.setFont(sans(16, true));
         for (auto& v : sb::vowelChart()) {
             auto c = toPx(v.x, v.y);
-            g.setColour(ink); g.drawText(juce::String::fromUTF8(v.ipa), juce::Rectangle<float>(c.x - 12, c.y - 11, 24, 22), juce::Justification::centred);
+            g.setColour(col::ink); g.drawText(juce::String::fromUTF8(v.ipa), juce::Rectangle<float>(c.x - 12, c.y - 11, 24, 22), juce::Justification::centred);
         }
-        auto dot = toPx(p.padX.load(), p.padY.load());
-        g.setColour(orange); g.fillEllipse(dot.x - 7, dot.y - 7, 14, 14);
-        g.setColour(dark); g.drawEllipse(dot.x - 7, dot.y - 7, 14, 14, 2);
-        g.setColour(mute); g.setFont(mono(9.5f));
-        g.drawText("VOOR", getLocalBounds().reduced(6).removeFromBottom(12), juce::Justification::centredLeft);
-        g.drawText("ACHTER", getLocalBounds().reduced(6).removeFromBottom(12), juce::Justification::centredRight);
-        // why it might be quiet
-        juce::String hint;
+        g.setColour(col::orange); g.fillRect(std::floor(dot.x) - 5, std::floor(dot.y) - 5, 11.0f, 11.0f);
+    }
+    // why it might be quiet (said on the line above the chart); strong: something is on and still silent
+    juce::String hint(bool& strong) const {
+        juce::String h;
         const int src = (int) *p.apvts.getRawParameterValue("vowel_src");
         const bool on = *p.apvts.getRawParameterValue("vowel_on") > 0.5f;
         const bool loopOn = *p.apvts.getRawParameterValue("loop_on") > 0.5f, cloudOn = *p.apvts.getRawParameterValue("cloud_on") > 0.5f;
         const bool spraakOn = *p.apvts.getRawParameterValue("spraak_on") > 0.5f;
-        if (src == 2 && p.inputLevel.load() < 1.0e-4f) hint = "bron Ingang: er komt geen audio binnen";
-        else if (src == 4 && !loopOn) hint = "bron Loop: zet LOOP aan";
-        else if (src == 5 && !cloudOn) hint = "bron Wolk: zet WOLK aan";
-        else if (src == 6 && !loopOn && !cloudOn) hint = "bron Loop + Wolk: zet ze aan";
-        else if (src == 7 && !spraakOn) hint = "bron Spraak: zet SPRAAK aan";
-        else if (src == 8 && !loopOn && !cloudOn && !spraakOn) hint = "bron Alles: zet een laag aan";
-        else if (src >= 4 && on) hint = "";
-        else if (on && !p.notesReachVowel()) hint = "noten: zet Toetsen op Klinker";
-        else if (!on) hint = "klik of sleep om te horen";
-        if (hint.isNotEmpty()) {
-            g.setColour(on || src == 2 ? orange : mute); g.setFont(mono(9.5f));
-            g.drawText(hint, getLocalBounds().reduced(6).removeFromTop(12), juce::Justification::centred);
-        }
+        if (src == 2 && p.inputLevel.load() < 1.0e-4f) h = "bron Ingang: er komt geen audio binnen";
+        else if (src == 4 && !loopOn) h = "bron Loop: zet LOOP aan";
+        else if (src == 5 && !cloudOn) h = "bron Wolk: zet WOLK aan";
+        else if (src == 6 && !loopOn && !cloudOn) h = "bron Loop + Wolk: zet ze aan";
+        else if (src == 7 && !spraakOn) h = "bron Spraak: zet SPRAAK aan";
+        else if (src == 8 && !loopOn && !cloudOn && !spraakOn) h = "bron Alles: zet een laag aan";
+        else if (src >= 4 && on) h = "";
+        else if (on && !p.notesReachVowel()) h = "noten: zet Toetsen op Klinker";
+        else if (!on) h = "klik of sleep om te horen";
+        strong = on || src == 2;
+        return h;
     }
     void set(const juce::MouseEvent& e) {
         auto [x, y] = fromPx(e.position);
@@ -325,26 +308,26 @@ struct VowelPad : juce::Component {
 
 // an LFO drawn as it runs
 struct Trace : juce::Component {
-    std::function<float()> get; juce::Colour col;
+    std::function<float()> get;
     static constexpr int kN = 120;
     std::array<float, kN> hist {}; int pos = 0;
-    Trace(std::function<float()> f, juce::Colour c) : get(std::move(f)), col(c) {}
+    explicit Trace(std::function<float()> f) : get(std::move(f)) { setInterceptsMouseClicks(false, false); }
     void tick() { hist[(size_t) pos] = get(); pos = (pos + 1) % kN; repaint(); }
     void paint(juce::Graphics& g) override {
         const auto b = getLocalBounds().toFloat();
-        g.setColour(paper); g.fillRoundedRectangle(b, 5);
-        g.setColour(soft); g.drawRoundedRectangle(b.reduced(0.5f), 5, 1);
+        g.fillAll(col::night);
+        g.setColour(col::hair); g.fillRect(b.getX(), std::floor(b.getCentreY()), b.getWidth(), 1.0f);
         juce::Path path;
         for (int i = 0; i < kN; ++i) {
             const float v = hist[(size_t) ((pos + i) % kN)] * 0.5f + 0.5f;
             const float x = b.getX() + 4 + (b.getWidth() - 8) * (float) i / (float) (kN - 1), y = b.getBottom() - 5 - v * (b.getHeight() - 10);
             if (i == 0) path.startNewSubPath(x, y); else path.lineTo(x, y);
         }
-        g.setColour(col); g.strokePath(path, juce::PathStrokeType(2.0f));
+        g.setColour(col::ink); g.strokePath(path, juce::PathStrokeType(1.5f));
     }
 };
 
-// ---------------------------------------------------------------- the keys: a plain keyboard in the panels' colours
+// ---------------------------------------------------------------- the keys: a plain keyboard on the second field
 struct Keys : juce::Component {
     SpreekbuisProcessor& p; int base = 36, down = -1;
     static constexpr int kOct = 4;
@@ -361,7 +344,7 @@ struct Keys : juce::Component {
     }
     void paint(juce::Graphics& g) override {
         auto b = getLocalBounds().toFloat();
-        g.setColour(ink); g.setFont(sans(14, true));
+        g.setColour(col::ink); g.setFont(mono(13));
         g.drawText("<", b.withWidth(22), juce::Justification::centred);
         g.drawText(">", b.withLeft(b.getRight() - 22), juce::Justification::centred);
         for (int pass = 0; pass < 2; ++pass)
@@ -371,11 +354,10 @@ struct Keys : juce::Component {
                 if (black != (pass == 1)) continue;
                 auto r = rectFor(k).reduced(1.0f, 0);
                 const bool on = p.keyState.isNoteOnForChannels(0xffff, nn);
-                g.setColour(on ? orange : black ? paper : card.brighter(0.06f));
-                g.fillRoundedRectangle(r, 3);
-                g.setColour(on ? orange : soft.brighter(0.2f)); g.drawRoundedRectangle(r, 3, 1.2f);
+                g.setColour(on ? col::orange : black ? col::night : col::grey);
+                g.fillRect(r);
                 if (nn % 12 == 0) {
-                    g.setColour(on ? dark : mute); g.setFont(mono(9.5f));
+                    g.setColour(on ? col::onOrange : col::dimInk); g.setFont(mono(9.5f));
                     g.drawText("C" + juce::String(nn / 12 - 2), r.withTrimmedTop(r.getHeight() - 14), juce::Justification::centred);
                 }
             }
@@ -400,21 +382,22 @@ struct Keys : juce::Component {
     void mouseUp(const juce::MouseEvent&) override { if (down >= 0) p.keyState.noteOff(1, down, 0.0f); down = -1; repaint(); }
 };
 
-// ---------------------------------------------------------------- presets: a box in 1.0's hand, with every kind of preset in its menu
-struct PresetBox : juce::Component, juce::SettableTooltipClient {
+// ---------------------------------------------------------------- presets: a row, with every kind of preset in its list
+struct PresetRow : ActionRow {
     SpreekbuisProcessor& p;
     juce::Array<juce::File> files;
     std::unique_ptr<juce::FileChooser> chooser;
-    explicit PresetBox(SpreekbuisProcessor& pr) : p(pr) { setMouseCursor(juce::MouseCursor::PointingHandCursor); setTooltip("presets: fabriek, eigen, Spraakmaker 1.0, bewaren, importeren"); }
-    juce::String name() const { return p.presetLabel().isNotEmpty() ? p.presetLabel() : p.getProgramName(p.getCurrentProgram()); }
-    void paint(juce::Graphics& g) override {
-        getLookAndFeel().drawComboBox(g, getWidth(), getHeight(), false, 0, 0, 0, 0, dummy);
-        g.setColour(ink); g.setFont(sans(13));
-        g.drawText(name(), getLocalBounds().withTrimmedLeft(10).withTrimmedRight(24), juce::Justification::centredLeft, true);
+    explicit PresetRow(SpreekbuisProcessor& pr) : p(pr) {
+        label = "Preset";
+        valueText = [this] { return name(); };
+        onClick = [this] { showList(); };
+        setTooltip("presets: fabriek, eigen, Spraakmaker 1.0, bewaren, importeren");
     }
-    void mouseDown(const juce::MouseEvent&) override {
+    juce::String name() const { return p.presetLabel().isNotEmpty() ? p.presetLabel() : p.getProgramName(p.getCurrentProgram()); }
+    void showList() {
         const int n = p.getNumPrograms(), cur = p.getCurrentProgram();
         juce::PopupMenu m, fab, sp, both, own, old;
+        m.setLookAndFeel(&getLookAndFeel());
         for (int i = 0; i < n; ++i) {
             auto& dst = i == 0 ? m : i <= 9 ? fab : i <= 29 ? sp : both;
             dst.addItem(i + 1, p.getProgramName(i), true, i == cur && p.presetLabel().isEmpty());
@@ -434,7 +417,7 @@ struct PresetBox : juce::Component, juce::SettableTooltipClient {
         m.addSeparator();
         m.addItem(900, U("Bewaar als\xe2\x80\xa6"));
         m.addItem(901, U("Open of importeer (ook Spraakmaker 1.0)\xe2\x80\xa6"));
-        juce::Component::SafePointer<PresetBox> safe(this);
+        juce::Component::SafePointer<PresetRow> safe(this);
         m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this), [safe](int r) {
             if (!safe || r <= 0) return;
             if (r == 900) safe->save();
@@ -459,8 +442,8 @@ struct PresetBox : juce::Component, juce::SettableTooltipClient {
             if (f.existsAsFile() && !p.loadPresetFile(f)) juce::NativeMessageBox::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon, "Spreekbuis", "Daar zit geen Spreekbuis- of Spraakmaker-preset in.");
         });
     }
-    juce::ComboBox dummy;
 };
+
 } // namespace
 
 // ---------------------------------------------------------------- content (laid out at W x H, scaled)
@@ -468,100 +451,142 @@ struct SpreekbuisEditor::Content : juce::Component {
     using W_ = SpreekbuisEditor;
     SpreekbuisProcessor& p;
     Karaoke karaoke;
-    PresetBox presets;
+    PresetRow presets;
     Keys keys;
-    juce::ComboBox voiceBox;
-    std::unique_ptr<CA> voiceAtt;
-    Toggle allItems;
-    juce::TextButton reload { "Herlaad" };
-    juce::TextButton tabs[kPages];
-    juce::Label status, help;
+    ParamRow voiceRow, allItems;
+    ActionRow reload;
+    juce::String statusText;
     juce::String flashMsg; double flashUntil = 0;
+    int hoverTab = -1;
+    Glide lineGlide;
 
-    struct Sec { juce::Rectangle<int> r; juce::String sub; int page; };
+    struct Sec { juce::Rectangle<int> r; juce::String title, sub; int page; };
     std::vector<Sec> sections;
+    juce::Rectangle<int> board;   // the matrix (page 2)
+    juce::Rectangle<int> padWords;   // under the vowel chart: which side is front, which is back
     struct Page { juce::Component body; };
     Page pages[kPages];
     int page = 0;
     std::map<juce::String, juce::Component*> byId;
     juce::OwnedArray<juce::Component> owned;
+    std::vector<Row*> rows[kPages];
     std::vector<Trace*> traces;
     std::unique_ptr<juce::FileChooser> chooser;
 
     // page 0 (1.0's panels)
     VowelPad pad;
     juce::TextEditor port;
-    juce::Label orcaStatus;
+    TextRow portRow { port };
     // page 1
     juce::TextEditor say;
 
+    static constexpr int headerH = 44, footerH = 24, karaH = 150, keysH = 60, sideW = 260;
+    static constexpr int top = headerH + karaH;          // the page's columns start here
+    static constexpr int bottom = H - footerH - keysH;   // and end here
+    static constexpr int rh = 24;                        // a row
+
     template <class T> T* own(int pg, T* c) { owned.add(c); pages[pg].body.addAndMakeVisible(c); return c; }
-    Knob* knob(int pg, const char* id, const char* label) { auto* k = own(pg, new Knob(p, id, label)); byId[id] = k; return k; }
-    Choice* choice(int pg, const char* id, const char* label) { auto* c = own(pg, new Choice(p, id, label)); byId[id] = c; return c; }
-    Toggle* toggle(int pg, const char* id, const char* label) { auto* t = own(pg, new Toggle(p, id, label)); byId[id] = t; return t; }
-    juce::TextButton* button(int pg, const char* key, const char* label, std::function<void()> f) {
-        auto* b = own(pg, new juce::TextButton(label)); b->onClick = std::move(f); byId[key] = b; return b;
+    ParamRow* row(int pg, const char* id, const char* label, ParamRow::Kind kind) {
+        auto* r = own(pg, new ParamRow(p.apvts, id, label, kind));
+        byId[id] = r; rows[pg].push_back(r);
+        return r;
     }
-    Info* info(int pg, const char* key, std::function<juce::String()> f, juce::Colour c = mute) { auto* i = own(pg, new Info(std::move(f), c)); byId[key] = i; return i; }
+    // what was a knob: a value row that says its number as the knob did
+    ParamRow* knob(int pg, const char* id, const char* label) {
+        auto* r = row(pg, id, label, ParamRow::value);
+        r->valueText = knobText(id, r->param);
+        return r;
+    }
+    // what was a box: a choice row; a click opens the same list
+    ParamRow* choice(int pg, const char* id, const char* label) {
+        auto* r = row(pg, id, label, ParamRow::choice);
+        const juce::String sid(id);
+        if (auto* ip = dynamic_cast<juce::AudioParameterInt*>(r->param)) {
+            const int lo = ip->getRange().getStart();
+            r->itemText = [sid, lo](int i) {
+                const int v = lo + i;
+                if (v == 0 && sid == "loop_unit") return juce::String("current (Tongval)");
+                if (sid == "chord") return sm::prm::kChord[juce::jlimit(0, 9, v - 1)];
+                return juce::String(v);
+            };
+            r->valueText = [r] { return r->itemText(r->index()); };
+        }
+        return r;
+    }
+    ParamRow* toggle(int pg, const char* id, const char* label) { return row(pg, id, label, ParamRow::toggle); }
+    // a layer's own switch: its name as the column's headline, an orange bar while it is on
+    ParamRow* headToggle(int pg, const char* id, const char* label) {
+        auto* r = toggle(pg, id, label);
+        r->head = true; r->textH = 18;
+        r->lit = [r] { return r->param->getValue() > 0.5f; };
+        return r;
+    }
+    ActionRow* button(int pg, const char* key, const char* label, const char* value, std::function<void()> f) {
+        auto* b = own(pg, new ActionRow());
+        b->label = label; b->valueText = [v = juce::String(value)] { return v; }; b->onClick = std::move(f);
+        byId[key] = b; rows[pg].push_back(b);
+        return b;
+    }
+    Info* info(int pg, const char* key, std::function<juce::String()> f, juce::Colour c = col::dimInk) { auto* i = own(pg, new Info(std::move(f), c)); byId[key] = i; return i; }
 
     explicit Content(SpreekbuisProcessor& pr)
-        : p(pr), karaoke(pr), presets(pr), keys(pr), allItems(pr, "all_items", "Alle items"), pad(pr) {
-        for (auto* c : std::initializer_list<juce::Component*> { &karaoke, &presets, &keys, &allItems, &reload, &status, &help }) addAndMakeVisible(*c);
+        : p(pr), karaoke(pr), presets(pr), keys(pr),
+          voiceRow(pr.apvts, "voice", "Stem", ParamRow::choice), allItems(pr.apvts, "all_items", "Alle items", ParamRow::toggle), pad(pr) {
+        for (auto* c : std::initializer_list<juce::Component*> { &karaoke, &voiceRow, &presets, &allItems, &reload, &keys }) addAndMakeVisible(*c);
         // man's or woman's voice: the words, the vowel chart and the speech computer
-        voiceBox.addItemList({ "Man", "Vrouw" }, 1);
-        voiceBox.setTooltip("de stem: de woorden, de klinkerkaart en de spraakcomputer");
-        addAndMakeVisible(voiceBox);
-        voiceAtt = std::make_unique<CA>(p.apvts, "voice", voiceBox);
+        voiceRow.setTooltip("de stem: de woorden, de klinkerkaart en de spraakcomputer");
+        reload.label = "Herlaad"; reload.valueText = [] { return juce::String("bank"); };
         reload.onClick = [this] { p.requestReload(); };
-        for (auto* l : { &status, &help, &orcaStatus }) { l->setFont(mono(11)); l->setColour(juce::Label::textColourId, mute); }
-        status.setJustificationType(juce::Justification::centredLeft);
-        help.setText("orca:  ;fiets  ;g  ;g7  ;vui  ;veu  ;1a  ;=hallo_jij      typ in het venster + enter: de spraakcomputer zegt het      natural voices: tools/render.sh",
-                     juce::dontSendNotification);
-        static const char* tabNames[kPages] = { "Klanken", "Spraak + FX", "Mod" };
         for (int i = 0; i < kPages; ++i) {
-            tabs[i].setButtonText(tabNames[i]);
-            tabs[i].setClickingTogglesState(false);
-            tabs[i].onClick = [this, i] { setPage(i); };
-            addAndMakeVisible(tabs[i]);
+            pages[i].body.setInterceptsMouseClicks(false, true);   // the header's pages and the keys lie under it
             addChildComponent(pages[i].body);
         }
 
         // ================= page 0: the word bank (1.0's five panels)
-        toggle(0, "loop_on", "LOOP"); toggle(0, "loop_whisper", "Fluister vertaling"); toggle(0, "loop_midi", "MIDI uit");
+        headToggle(0, "loop_on", "Loop"); toggle(0, "loop_whisper", "Fluister vertaling"); toggle(0, "loop_midi", "MIDI uit");
         toggle(0, "loop_echo", "Spraak antwoordt");
         choice(0, "loop_unit", "Les"); choice(0, "loop_set", "Speelt"); choice(0, "loop_bars", "Roep (maten)"); choice(0, "loop_gap", "Antwoord (maten)");
         choice(0, "loop_order", "Volgorde"); choice(0, "loop_trig", "Woord > spraak");
         knob(0, "loop_level", "Niveau"); knob(0, "loop_pitch", "Toon"); knob(0, "loop_bpm", "Vrije BPM"); knob(0, "loop_note", "MIDI noot");
-        toggle(0, "cloud_on", "WOLK");
+        headToggle(0, "cloud_on", "Wolk");
         knob(0, "cloud_level", "Niveau"); knob(0, "cloud_density", "Dichtheid"); knob(0, "cloud_size", "Korrel ms"); knob(0, "cloud_scatter", "Spreiding");
         knob(0, "cloud_pos", "Positie"); knob(0, "cloud_pitch", "Toon"); knob(0, "cloud_spread", "Stereo"); knob(0, "cloud_reverse", "Achteruit");
         knob(0, "cloud_whisper", "Vertaling"); knob(0, "whisper_level", "Fluister");
-        toggle(0, "vowel_on", "KLINKER");
+        headToggle(0, "vowel_on", "Klinker");
         pages[0].body.addAndMakeVisible(pad);
+        info(0, "vowel_hint", [this] { bool strong = false; return pad.hint(strong); })->liveColour = [this] { bool strong = false; pad.hint(strong); return strong ? col::orange : col::dimInk; };
         choice(0, "vowel_glide", "Tweeklank"); choice(0, "vowel_src", "Bron");
         knob(0, "vowel_level", "Niveau"); knob(0, "vowel_rate", "Snelheid"); knob(0, "vowel_noise", "Adem"); knob(0, "vowel_q", "Resonantie");
         knob(0, "vowel_shift", "Formant"); knob(0, "vowel_attack", "Aanzet"); knob(0, "vowel_release", "Uitklank");
-        toggle(0, "g_on", "G");
+        headToggle(0, "g_on", "G");
         knob(0, "g_level", "Niveau"); knob(0, "g_soft", "NL - BE"); knob(0, "g_rasp", "Rasp"); knob(0, "g_voice", "Stem");
         knob(0, "g_harm", "Resonantie x"); knob(0, "g_release", "Uitklank");
-        toggle(0, "orca_on", "ORCA");
-        pages[0].body.addAndMakeVisible(port); pages[0].body.addAndMakeVisible(orcaStatus);
+        headToggle(0, "orca_on", "Orca");
+        portRow.label = "UDP-poort";
+        pages[0].body.addAndMakeVisible(portRow); byId["port"] = &portRow;
         port.setFont(mono(13)); port.setInputRestrictions(5, "0123456789");
+        port.setJustification(juce::Justification::centredRight);
+        port.setIndents(4, 0);
         port.setText(juce::String(p.orcaPort()), false);
         port.onReturnKey = [this] { p.setOrcaPort(port.getText().getIntValue()); };
         port.onFocusLost = [this] { p.setOrcaPort(port.getText().getIntValue()); };
+        info(0, "orca_info", [this] {
+            return p.orcaListening ? "udp :" + juce::String(p.orcaPort()) + "\n" + juce::String(p.orcaPackets.load()) + " berichten" : juce::String("niet verbonden\n(poort bezet?)");
+        });
         choice(0, "keys", "Toetsen"); knob(0, "master", "Master"); knob(0, "space", "Ruimte");
 
         // ================= page 1: the speech computer and the effects
-        toggle(1, "spraak_on", "SPRAAK");
+        headToggle(1, "spraak_on", "Spraak");
         knob(1, "level", "Niveau"); knob(1, "pitch", "Toonhoogte"); knob(1, "formant", "Formant"); knob(1, "inton", "Intonatie");
         knob(1, "bright", "Helderheid"); knob(1, "speed", "Tempo"); knob(1, "emotion", "Emotie");
         pages[1].body.addAndMakeVisible(say);
-        say.setFont(mono(13)); say.setTextToShowWhenEmpty("typ iets + enter", mute);
+        say.setFont(mono(13)); say.setTextToShowWhenEmpty("typ iets + enter", col::dim);
+        say.setIndents(8, 0);
+        say.setJustification(juce::Justification::centredLeft);
         say.setInputRestrictions(120);
         say.onReturnKey = [this] { const auto t = say.getText().trim(); if (t.isNotEmpty()) { p.typeAndSpeak(t); flash("> " + t); } else p.manualTrigger(); say.clear(); };
         say.onEscapeKey = [this] { say.clear(); if (auto* e = findParentComponentOfClass<SpreekbuisEditor>()) e->grabKeyboardFocus(); };
-        button(1, "speak", "Spreek", [this] { p.manualTrigger(); });
+        button(1, "speak", "Spreek", "enter", [this] { p.manualTrigger(); });
         info(1, "spraak_info", [this] {
             if (now() < flashUntil) return flashMsg;
             const bool on = *p.apvts.getRawParameterValue("spraak_on") > 0.5f;
@@ -571,16 +596,16 @@ struct SpreekbuisEditor::Content : juce::Component {
             if (trig != 0 && !p.notesReachSpraak() && !fed) return juce::String("noten: zet Toetsen op Spraak of Alles");
             if ((int) *p.apvts.getRawParameterValue("engine") == 1) return juce::String("ingang 1: draaggolf ") + (p.externalCarrier() ? "(signaal)" : "(eigen)") + " / ingang 2: modulator " + (p.externalModulator() ? "(signaal)" : "(-)");
             return juce::String::fromUTF8(p.display().text);
-        }, orange);
+        }, col::ink);
         choice(1, "trig", "Trigger"); choice(1, "rate", "Maat"); choice(1, "source", "Bron"); choice(1, "order", "Volgorde"); choice(1, "trgout", "Trg uit");
         toggle(1, "retrig", "Hertrigger");
         knob(1, "list", "Lijst"); knob(1, "start", "Startpunt");
-        button(1, "editlist", "Lijst bewerken", [this] { editList(); });
+        button(1, "editlist", "Lijst bewerken", "open", [this] { editList(); });
         info(1, "trig_info", [] { return juce::String("bron les: de woordenbank (wat de loop speelt). trg uit: midi 60 per woord, 62 per foneem"); });
         choice(1, "lang", "Taal"); choice(1, "engine", "Motor"); choice(1, "poly", "Stemmen"); choice(1, "chord", "Akkoord");
         choice(1, "micro", "Stemming"); choice(1, "carrier", "Draaggolf"); choice(1, "vocmod", "Modulator");
         knob(1, "fine", "Fijn"); knob(1, "glide", "Glijden"); knob(1, "root", "Grondtoon"); knob(1, "bands", "Banden");
-        button(1, "scl", ".scl laden", [this] { loadScl(); });
+        button(1, "scl", ".scl laden", "kies", [this] { loadScl(); });
         info(1, "motor_info", [this] { return p.sclName().isNotEmpty() ? "scala: " + p.sclName() : juce::String("modulator loop / wolk: de stem van de bank door de vocoder"); });
         choice(1, "fx_src", "Bewerkt"); choice(1, "dlytime", "Echo tijd");
         knob(1, "bits", "Bits"); knob(1, "down", "Downsample"); knob(1, "width", "Breedte");
@@ -590,14 +615,15 @@ struct SpreekbuisEditor::Content : juce::Component {
         // ================= page 2: modulation
         for (int k = 1; k <= 4; ++k) {
             const juce::String n(k);
-            auto* t = own(2, new Trace([this, k] { return p.lfoShown[(size_t) k - 1].load(); }, k == 1 ? orange : k == 2 ? yellow : k == 3 ? blue : ink));
+            auto* t = own(2, new Trace([this, k] { return p.lfoShown[(size_t) k - 1].load(); }));
             traces.push_back(t); byId["trace" + n] = t;
             knob(2, ("lfo" + n + "rate").toRawUTF8(), ("LFO " + n).toRawUTF8());
             choice(2, ("lfo" + n + "shape").toRawUTF8(), "Vorm");
-            choice(2, ("cv" + n + "src").toRawUTF8(), ("Bron " + n).toRawUTF8());
-            choice(2, ("cv" + n + "dst").toRawUTF8(), "Doel");
-            knob(2, ("cv" + n + "amt").toRawUTF8(), "Diepte");
-            knob(2, ("cv" + n).toRawUTF8(), "Knop");
+            // the matrix is a board: its cells say their value alone, under the column heads
+            for (auto* c : { choice(2, ("cv" + n + "src").toRawUTF8(), ("Bron " + n).toRawUTF8()), choice(2, ("cv" + n + "dst").toRawUTF8(), "Doel"),
+                             knob(2, ("cv" + n + "amt").toRawUTF8(), "Diepte"), knob(2, ("cv" + n).toRawUTF8(), "Knop") }) {
+                c->cell = true; c->bg = col::paper; c->textH = 16;
+            }
         }
         for (int k = 1; k <= 3; ++k) {
             const juce::String n(k);
@@ -613,181 +639,208 @@ struct SpreekbuisEditor::Content : juce::Component {
     // the tab (uiTab; 2.0.0 kept its eight strips in uiPage)
     void setPage(int pg) {
         page = juce::jlimit(0, kPages - 1, pg);
-        for (int i = 0; i < kPages; ++i) { pages[i].body.setVisible(i == page); tabs[i].setToggleState(i == page, juce::dontSendNotification); }
+        for (int i = 0; i < kPages; ++i) pages[i].body.setVisible(i == page);
         p.state.setProperty("uiTab", page, nullptr);
         repaint();
     }
     void flash(const juce::String& m, double secs = 2.0) { flashMsg = m; flashUntil = now() + secs; }
 
+    // ---- the header's pages
+    static const char* tabName(int i) { static const char* names[kPages] = { "klanken", "spraak + fx", "mod" }; return names[i]; }
+    juce::Rectangle<float> tabRect(int i) const {
+        float x = 190;
+        for (int k = 0; k < i; ++k) x += width(mono(13), tabName(k)) + 26;
+        return { x - 8, 10, width(mono(13), tabName(i)) + 16, 24 };
+    }
+    int tabAt(juce::Point<float> pt) const {
+        for (int i = 0; i < kPages; ++i) if (tabRect(i).contains(pt)) return i;
+        return -1;
+    }
+    void mouseMove(const juce::MouseEvent& e) override { const int t = tabAt(e.position); if (t != hoverTab) { hoverTab = t; repaint(0, 0, W, headerH); } }
+    void mouseExit(const juce::MouseEvent&) override { if (hoverTab != -1) { hoverTab = -1; repaint(0, 0, W, headerH); } }
+    void mouseUp(const juce::MouseEvent& e) override { const int t = tabAt(e.position); if (t >= 0) setPage(t); }
+
     void paint(juce::Graphics& g) override {
-        g.fillAll(paper);
-        g.setColour(ink); g.setFont(sans(26, true)); g.drawText("spreekbuis", 22, 12, 200, 34, juce::Justification::centredLeft);
-        g.setColour(mute); g.setFont(sans(12)); g.drawText("Nederlands als instrument", 160, 16, 220, 30, juce::Justification::centredLeft);
-        g.setFont(mono(10.5f));
-        g.drawText(juce::String("v") + JucePlugin_VersionString, W - 18 - 120, H - 24, 120, 16, juce::Justification::centredRight);
+        g.fillAll(col::grey);
+        // ---- the header strip: the name, the pages, the bank's status, the page counter
+        g.setColour(col::night); g.fillRect(0, 0, W, headerH);
+        g.setColour(col::ink); g.setFont(sans(22, true));
+        g.drawSingleLineText(JucePlugin_Name, 16, 30);
+        for (int i = 0; i < kPages; ++i) {
+            const auto r = tabRect(i);
+            const bool on = i == page;
+            if (on) { g.setColour(col::orange); g.fillRect(r); }
+            else if (i == hoverTab) { g.setColour(col::ink.withAlpha(0.12f)); g.fillRect(r); }
+            g.setColour(on ? col::onOrange : col::ink);
+            g.setFont(mono(13));
+            g.drawText(tabName(i), r, juce::Justification::centred, false);
+        }
+        const juce::Rectangle<float> pr((float) W - 64, 12, 44, 20);
+        g.setColour(col::pill); g.fillRoundedRectangle(pr, 10);
+        g.setColour(col::ink); g.setFont(monoMed(11));
+        g.drawText(juce::String(page + 1) + "/" + juce::String(kPages), pr, juce::Justification::centred, false);
+        {
+            const float x0 = tabRect(kPages - 1).getRight() + 24, x1 = (float) W - 80;
+            g.setColour(col::ink.withAlpha(0.75f)); g.setFont(mono(12));
+            g.drawText(statusText, juce::Rectangle<float>(x0, 12, x1 - x0, 20), juce::Justification::centredRight, true);
+        }
+        // a thin orange line under the header shows which page this is
+        const float lw = (float) W / (float) kPages;
+        g.setColour(col::orange); g.fillRect(lineGlide.to((float) page * lw, 0.35f), (float) headerH - 2, lw, 2.0f);
+
+        // ---- beside the karaoke line: the voice, the preset, the bank
+        g.setColour(col::dimInk); g.setFont(sbui::label(9.5f));
+        g.drawText("stem + bank", W - sideW + 14, headerH + 12, sideW - 28, 12, juce::Justification::centredLeft);
+        hairV(g, (float) (W - sideW), (float) headerH, (float) top);
+        hairH(g, 0, (float) W, (float) top);
+
+        // ---- the page's columns
         for (auto& s : sections) {
             if (s.page != page) continue;
-            g.setColour(card); g.fillRoundedRectangle(s.r.toFloat(), 8);
-            g.setColour(soft); g.drawRoundedRectangle(s.r.toFloat().reduced(1), 8, 1.5f);
-            g.setColour(mute); g.setFont(mono(10.5f));
-            g.drawText(s.sub, s.r.reduced(14, 10).removeFromTop(16).withTrimmedLeft(56), juce::Justification::centredRight);
+            if (s.r.getX() > 0) hairV(g, (float) s.r.getX(), (float) top + 1, (float) bottom);
+            if (s.title.isNotEmpty()) {
+                g.setColour(col::ink); g.setFont(sans(18, true));
+                g.drawText(s.title, s.r.getX() + 14, s.r.getY() + 8, s.r.getWidth() - 28, 30, juce::Justification::centredLeft);
+            }
+            g.setColour(col::dimInk); g.setFont(sbui::label(9.5f));
+            g.drawText(s.sub, s.r.getX() + 14, s.r.getY() + 40, s.r.getWidth() - 28, 12, juce::Justification::centredLeft);
         }
+        if (page == 0) {
+            g.setColour(col::dimInk); g.setFont(sbui::label(9.5f));
+            g.drawText("voor", padWords, juce::Justification::centredLeft);
+            g.drawText("achter", padWords, juce::Justification::centredRight);
+        }
+        if (page == 2 && !board.isEmpty()) {   // the matrix: a board on the second field, small column heads
+            g.setColour(col::paper); g.fillRect(board);
+            g.setColour(col::dimInk); g.setFont(sbui::label(9.5f));
+            static const char* heads[4] = { "bron", "doel", "diepte", "knop" };
+            for (int c = 0; c < 4; ++c)
+                if (auto* cell = byId["cv1" + juce::String(c == 0 ? "src" : c == 1 ? "dst" : c == 2 ? "amt" : "")])
+                    g.drawText(heads[c], cell->getX() + 8, board.getY(), cell->getWidth() - 8, kBoardHead, juce::Justification::centredLeft);
+            for (int n = 0; n < 4; ++n) {
+                const int y = board.getY() + kBoardHead + n * kBoardRow;
+                hairH(g, (float) board.getX(), (float) board.getRight(), (float) y);
+                g.setColour(col::dim); g.setFont(mono(16));
+                g.drawText(juce::String(n + 1), board.getX() + 10, y, 24, kBoardRow, juce::Justification::centredLeft);
+            }
+        }
+
+        // ---- the keys on the second field, and the footer strip
+        g.setColour(col::paper); g.fillRect(0, bottom, W, keysH);
+        hairH(g, 0, (float) W, (float) bottom);
+        const juce::Rectangle<int> fr(0, H - footerH, W, footerH);
+        g.setColour(col::night); g.fillRect(fr);
+        g.setColour(col::ink.withAlpha(0.8f)); g.setFont(mono(11));
+        g.drawText("orca  ;fiets  ;g  ;g7  ;vui  ;veu  ;1a  ;=hallo_jij", fr.reduced(12, 0), juce::Justification::centredLeft, false);
+        g.drawText("typ in het venster + enter: de spraakcomputer zegt het", fr, juce::Justification::centred, false);
+        g.drawText(juce::String("natural voices: tools/render.sh   v") + JucePlugin_VersionString, fr.reduced(22, 0), juce::Justification::centredRight, false);
     }
 
     void place(const juce::String& id, juce::Rectangle<int> r) { if (byId.count(id)) byId[id]->setBounds(r); }
 
-    static constexpr int top = 252, k = 62;   // panels start here; knob cell
-    static constexpr int panelH = H - top - 104;
+    static constexpr int kBoardHead = 22, kBoardRow = 38;
 
     void resized() override {
-        presets.setBounds(W - 520, 16, 200, 28);
-        voiceBox.setBounds(W - 622, 16, 94, 28);
-        allItems.setBounds(W - 310, 16, 96, 28);
-        reload.setBounds(W - 206, 16, 80, 28);
-        status.setBounds(380, 10, W - 1012, 40);
-        karaoke.setBounds(18, 56, W - 36, 150);
-        for (int i = 0; i < kPages; ++i) tabs[i].setBounds(18 + i * 128, 218, 120, 26);
+        karaoke.setBounds(0, headerH, W - sideW, karaH);
+        {   // beside it: four rows
+            juce::Rectangle<int> a(W - sideW + 6, headerH + 30, sideW - 12, karaH - 30);
+            for (auto* r : std::initializer_list<juce::Component*> { &voiceRow, &presets, &allItems, &reload }) { r->setBounds(a.removeFromTop(rh)); a.removeFromTop(2); }
+        }
         for (auto& pg : pages) pg.body.setBounds(getLocalBounds());
-        keys.setBounds(18, H - 96, W - 36, 60);
-        help.setBounds(18, H - 30, W - 160, 24);
+        keys.setBounds(0, bottom + 1, W, keysH - 1);
 
         sections.clear();
-        const int h = panelH, gap = 12;
-        int x = 18, pg = 0;
-        auto sec = [&](int w, juce::String sub) { juce::Rectangle<int> r(x, top, w, h); sections.push_back({ r, sub, pg }); x += w + gap; return r.reduced(14, 10); };
-        auto grid = [&](std::initializer_list<const char*> ids, juce::Rectangle<int> area, int cols, int rowH, int cellW = 64) {
-            int i = 0;
-            for (auto* id : ids) { place(id, juce::Rectangle<int>(area.getX() + (i % cols) * cellW, area.getY() + (i / cols) * rowH, k, k + 14)); ++i; }
-            return (i + cols - 1) / cols * rowH;
+        int x = 0, pg = 0;
+        // a column: its headline at the top (a layer's switch, or just a name), a small label under it, then rows
+        auto sec = [&](int w, juce::String title, juce::String sub, const char* headId = nullptr) {
+            juce::Rectangle<int> r(x, top, w, bottom - top); sections.push_back({ r, title, sub, pg }); x += w;
+            if (headId) place(headId, { r.getX() + 6, r.getY() + 8, r.getWidth() - 12, 30 });
+            return r.withTrimmedTop(62).reduced(6, 0);
         };
-        auto pair = [&](juce::Rectangle<int>& row, const char* a, const char* b) {
-            auto rr = row.removeFromTop(40); place(a, rr.removeFromLeft(rr.getWidth() / 2 - 3)); rr.removeFromLeft(6); if (b) place(b, rr);
-            row.removeFromTop(4);
-        };
+        auto stack = [&](juce::Rectangle<int>& a, std::initializer_list<const char*> ids) { for (auto* id : ids) { place(id, a.removeFromTop(rh)); a.removeFromTop(2); } };
 
-        // ---------------- page 0: LOOP WOLK KLINKER G ORCA (1.0's widths)
-        auto r = sec(216, "les als loop");
-        place("loop_on", { r.getX(), r.getY(), 80, 24 });
-        auto row = r.withTrimmedTop(34);
-        place("loop_unit", row.removeFromTop(40)); row.removeFromTop(4);
-        pair(row, "loop_set", "loop_order");
-        pair(row, "loop_bars", "loop_gap");
-        row.removeFromTop(4);
-        { auto rr = row.removeFromTop(24); place("loop_whisper", rr.removeFromLeft(118)); rr.removeFromLeft(6); place("loop_midi", rr); }
-        row.removeFromTop(6);
-        { auto rr = row.removeFromTop(24); place("loop_echo", rr.removeFromLeft(118)); }
-        row.removeFromTop(6);
-        { auto rr = row.removeFromTop(k + 14); for (auto id : { "loop_level", "loop_pitch", "loop_bpm" }) place(id, rr.removeFromLeft(k + 2)); }
-        { auto rr = row.removeFromTop(k + 14); place("loop_note", rr.removeFromLeft(k + 6)); rr.removeFromTop(16); place("loop_trig", rr.removeFromTop(40)); }
-        r = sec(284, "woordwolk");
-        place("cloud_on", { r.getX(), r.getY(), 80, 24 });
-        grid({ "cloud_level", "cloud_density", "cloud_size", "cloud_scatter", "cloud_pos", "cloud_pitch", "cloud_spread", "cloud_reverse", "cloud_whisper", "whisper_level" },
-             r.withTrimmedTop(34), 4, 92);
-        r = sec(284, "klinkerkaart");
-        place("vowel_on", { r.getX(), r.getY(), 90, 24 });
-        row = r.withTrimmedTop(32);
-        pad.setBounds(row.removeFromTop(170));
-        row.removeFromTop(6);
-        pair(row, "vowel_glide", "vowel_src");
-        grid({ "vowel_level", "vowel_rate", "vowel_noise", "vowel_q", "vowel_shift", "vowel_attack", "vowel_release" }, row, 4, 84);
-        r = sec(150, "g / ch");
-        place("g_on", { r.getX(), r.getY(), 50, 24 });
-        grid({ "g_level", "g_soft", "g_rasp", "g_voice", "g_harm", "g_release" }, r.withTrimmedTop(34), 2, 92, 62);
-        r = sec(W - x - 18, "orca + uit");
-        place("orca_on", { r.getX(), r.getY(), 70, 24 });
-        row = r.withTrimmedTop(34);
-        { auto rr = row.removeFromTop(26); port.setBounds(rr.removeFromLeft(80)); }
-        orcaStatus.setBounds(row.removeFromTop(36));
-        row.removeFromTop(6);
-        place("keys", row.removeFromTop(40));
-        row.removeFromTop(8);
-        { auto rr = row.removeFromTop(k + 18); place("master", rr.removeFromLeft(k + 2)); place("space", rr.removeFromLeft(k + 2)); }
+        // ---------------- page 0: LOOP WOLK KLINKER G ORCA
+        auto a = sec(240, "", "les als loop", "loop_on");
+        stack(a, { "loop_unit", "loop_set", "loop_order", "loop_bars", "loop_gap" }); a.removeFromTop(8);
+        stack(a, { "loop_whisper", "loop_midi", "loop_echo" }); a.removeFromTop(8);
+        stack(a, { "loop_level", "loop_pitch", "loop_bpm", "loop_note", "loop_trig" });
+        a = sec(220, "", "woordwolk", "cloud_on");
+        stack(a, { "cloud_level", "cloud_density", "cloud_size", "cloud_scatter", "cloud_pos", "cloud_pitch", "cloud_spread", "cloud_reverse" }); a.removeFromTop(8);
+        stack(a, { "cloud_whisper", "whisper_level" });
+        a = sec(290, "", "klinkerkaart", "vowel_on");
+        place("vowel_hint", { a.getX() + 8, a.getY() - 9, a.getWidth() - 16, 13 }); a.removeFromTop(8);
+        pad.setBounds(a.removeFromTop(184).reduced(8, 0));
+        padWords = a.removeFromTop(16).reduced(8, 0);
+        stack(a, { "vowel_glide", "vowel_src" }); a.removeFromTop(8);
+        stack(a, { "vowel_level", "vowel_rate", "vowel_noise", "vowel_q", "vowel_shift", "vowel_attack", "vowel_release" });
+        a = sec(200, "", "g / ch", "g_on");
+        stack(a, { "g_level", "g_soft", "g_rasp", "g_voice", "g_harm", "g_release" });
+        a = sec(W - x, "", "orca + uit", "orca_on");
+        stack(a, { "port" });
+        a.removeFromTop(4); place("orca_info", a.removeFromTop(30).reduced(8, 0)); a.removeFromTop(8);
+        stack(a, { "keys", "master", "space" });
 
         // ---------------- page 1: SPRAAK TRIGGER MOTOR FX
-        x = 18; pg = 1;
-        r = sec(284, "spraakcomputer");
-        place("spraak_on", { r.getX(), r.getY(), 90, 24 });
-        row = r.withTrimmedTop(34);
-        row.removeFromTop(grid({ "level", "pitch", "formant", "inton", "bright", "speed", "emotion" }, row, 4, 84));
-        row.removeFromTop(4);
-        { auto rr = row.removeFromTop(28); place("speak", rr.removeFromRight(80)); rr.removeFromRight(6); say.setBounds(rr); }
-        row.removeFromTop(6);
-        place("spraak_info", row.removeFromTop(40));
-        r = sec(250, "trigger + bron");
-        place("retrig", { r.getX(), r.getY(), 100, 24 });
-        row = r.withTrimmedTop(34);
-        pair(row, "trig", "rate");
-        pair(row, "source", "order");
-        pair(row, "trgout", nullptr);
-        row.removeFromTop(4);
-        row.removeFromTop(grid({ "list", "start" }, row, 3, 84));
-        place("editlist", row.removeFromTop(24).withWidth(120));
-        row.removeFromTop(10);
-        place("trig_info", row.removeFromTop(54));
-        r = sec(300, "motor");
-        row = r.withTrimmedTop(34);
-        pair(row, "lang", "engine");
-        pair(row, "poly", "chord");
-        pair(row, "micro", "carrier");
-        pair(row, "vocmod", nullptr);
-        row.removeFromTop(4);
-        row.removeFromTop(grid({ "fine", "glide", "root", "bands" }, row, 4, 84, 66));
-        { auto rr = row.removeFromTop(24); place("scl", rr.removeFromLeft(110)); }
-        row.removeFromTop(8);
-        place("motor_info", row.removeFromTop(40));
-        r = sec(W - x - 18, "effecten");
-        row = r.withTrimmedTop(34);
-        pair(row, "fx_src", "dlytime");
-        row.removeFromTop(4);
-        row.removeFromTop(grid({ "bits", "down", "width", "dlyfb", "dlymix", "revsize", "revmix" }, row, 4, 84, 60));
-        row.removeFromTop(4);
-        place("fx_info", row.removeFromTop(54));
+        x = 0; pg = 1;
+        a = sec(300, "", "spraakcomputer", "spraak_on");
+        stack(a, { "level", "pitch", "formant", "inton", "bright", "speed", "emotion" }); a.removeFromTop(10);
+        say.setBounds(a.removeFromTop(28).reduced(8, 0)); a.removeFromTop(6);
+        stack(a, { "speak" }); a.removeFromTop(6);
+        place("spraak_info", a.removeFromTop(44).reduced(8, 0));
+        a = sec(270, "Trigger + bron", "");
+        stack(a, { "retrig", "trig", "rate", "source", "order", "trgout" }); a.removeFromTop(8);
+        stack(a, { "list", "start", "editlist" }); a.removeFromTop(8);
+        place("trig_info", a.removeFromTop(54).reduced(8, 0));
+        a = sec(300, "Motor", "");
+        stack(a, { "lang", "engine", "poly", "chord", "micro", "carrier", "vocmod" }); a.removeFromTop(8);
+        stack(a, { "fine", "glide", "root", "bands", "scl" }); a.removeFromTop(8);
+        place("motor_info", a.removeFromTop(40).reduced(8, 0));
+        a = sec(W - x, "Effecten", "");
+        stack(a, { "fx_src", "dlytime" }); a.removeFromTop(8);
+        stack(a, { "bits", "down", "width", "dlyfb", "dlymix", "revsize", "revmix" }); a.removeFromTop(8);
+        place("fx_info", a.removeFromTop(54).reduced(8, 0));
 
         // ---------------- page 2: LFO MATRIX MACRO
-        x = 18; pg = 2;
-        r = sec(372, "vier lfo's");
-        row = r.withTrimmedTop(34);
+        x = 0; pg = 2;
+        a = sec(380, "LFO's", "vier lfo's");
         for (int n = 1; n <= 4; ++n) {
             const juce::String s(n);
-            auto rr = row.removeFromTop(k + 14); row.removeFromTop(8);
-            place("lfo" + s + "rate", rr.removeFromLeft(k + 4));
-            rr.removeFromLeft(8);
-            auto right = rr; place("lfo" + s + "shape", right.removeFromLeft(90).withTrimmedTop(18).withHeight(40));
-            right.removeFromLeft(10); place("trace" + s, right.withTrimmedTop(20).withHeight(52));
+            auto blk = a.removeFromTop(2 * rh + 2); a.removeFromTop(14);
+            auto left = blk.removeFromLeft(180);
+            place("lfo" + s + "rate", left.removeFromTop(rh)); left.removeFromTop(2); place("lfo" + s + "shape", left);
+            blk.removeFromLeft(8); blk.removeFromRight(8);
+            place("trace" + s, blk);
         }
-        r = sec(470, "matrix: bron > doel");
-        row = r.withTrimmedTop(34);
+        a = sec(460, "Matrix", "bron > doel");
+        board = a.removeFromTop(kBoardHead + 4 * kBoardRow).reduced(8, 0);
         for (int n = 1; n <= 4; ++n) {
             const juce::String s(n);
-            auto rr = row.removeFromTop(k + 14); row.removeFromTop(8);
-            auto c = rr.withTrimmedTop(18).withHeight(40);
-            place("cv" + s + "src", c.removeFromLeft(130)); c.removeFromLeft(8);
-            place("cv" + s + "dst", c.removeFromLeft(130));
-            rr.removeFromLeft(276);
-            place("cv" + s + "amt", rr.removeFromLeft(k + 2)); place("cv" + s, rr.removeFromLeft(k + 2));
+            juce::Rectangle<int> rr(board.getX(), board.getY() + kBoardHead + (n - 1) * kBoardRow + 1, board.getWidth(), kBoardRow - 1);
+            rr.removeFromLeft(34);
+            place("cv" + s + "src", rr.removeFromLeft(124)); place("cv" + s + "dst", rr.removeFromLeft(124));
+            place("cv" + s + "amt", rr.removeFromLeft(rr.getWidth() / 2)); place("cv" + s, rr);
         }
-        r = sec(W - x - 18, "macro's");
-        row = r.withTrimmedTop(34);
+        a = sec(W - x, "Macro's", "");
         for (int n = 1; n <= 3; ++n) {
             const juce::String s(n);
-            auto rr = row.removeFromTop(k + 14); row.removeFromTop(8);
-            place("m" + s, rr.removeFromLeft(k + 4)); rr.removeFromLeft(8);
-            place("m" + s + "dst", rr.withTrimmedTop(18).withHeight(40));
+            stack(a, { ("m" + s).toRawUTF8(), ("m" + s + "dst").toRawUTF8() }); a.removeFromTop(10);
         }
-        row.removeFromTop(6);
-        place("mod_info", row);
+        a.removeFromTop(4);
+        place("mod_info", a.reduced(8, 0).withTrimmedBottom(8));
     }
 
     void refresh() {
         karaoke.time = (float) now();
         auto b = p.uiBank();
-        status.setText(b ? b->status : U("woordenbank wordt geladen\xe2\x80\xa6"), juce::dontSendNotification);
-        orcaStatus.setText(p.orcaListening ? "udp :" + juce::String(p.orcaPort()) + "\n" + juce::String(p.orcaPackets.load()) + " berichten" : "niet verbonden\n(poort bezet?)",
-                           juce::dontSendNotification);
+        const juce::String st = b ? b->status : U("woordenbank wordt geladen\xe2\x80\xa6");
+        if (st != statusText) { statusText = st; repaint(0, 0, W, headerH); }
+        if (std::abs(lineGlide.v - (float) page * (float) W / (float) kPages) > 0.5f) repaint(0, 0, W, headerH);
         if (!port.hasKeyboardFocus(true) && port.getText().getIntValue() != p.orcaPort()) port.setText(juce::String(p.orcaPort()), false);
-        karaoke.repaint(); presets.repaint(); keys.repaint();
-        if (page == 0) pad.repaint();
-        if (page == 1) if (auto* i = byId["spraak_info"]) i->repaint();
+        karaoke.repaint(); keys.repaint();
+        for (auto* r : std::initializer_list<Row*> { &voiceRow, &presets, &allItems, &reload }) r->tick();
+        for (auto* r : rows[page]) r->tick();
+        if (page == 0) { pad.repaint(); for (auto* k : { "orca_info", "vowel_hint" }) if (auto* i = byId[k]) i->repaint(); }
+        if (page == 1) for (auto* k : { "spraak_info", "motor_info" }) if (auto* i = byId[k]) i->repaint();
         if (page == 2) for (auto* t : traces) t->tick();
     }
 
@@ -814,7 +867,7 @@ struct SpreekbuisEditor::Content : juce::Component {
                 save.setBounds(b.removeFromRight(100)); b.removeFromRight(8); cancel.setBounds(b.removeFromRight(100));
                 r.removeFromBottom(8); editor->setBounds(r);
             }
-            void paint(juce::Graphics& g) override { g.fillAll(paper); }
+            void paint(juce::Graphics& g) override { g.fillAll(col::grey); }
             std::unique_ptr<juce::TextEditor> editor;
             juce::TextButton save, cancel;
         };
@@ -827,7 +880,7 @@ struct SpreekbuisEditor::Content : juce::Component {
         holder->setLookAndFeel(&getLookAndFeel());
         o.content.setOwned(holder);
         o.dialogTitle = juce::String::formatted("Spreekbuis - lijst %02d (een regel per item)", n);
-        o.dialogBackgroundColour = paper;
+        o.dialogBackgroundColour = col::grey;
         o.useNativeTitleBar = true; o.resizable = true;
         o.launchAsync();
     }
@@ -855,7 +908,7 @@ SpreekbuisEditor::SpreekbuisEditor(SpreekbuisProcessor& p) : AudioProcessorEdito
     startTimerHz(30);
 }
 SpreekbuisEditor::~SpreekbuisEditor() { stopTimer(); setLookAndFeel(nullptr); }
-void SpreekbuisEditor::paint(juce::Graphics& g) { g.fillAll(paper); }
+void SpreekbuisEditor::paint(juce::Graphics& g) { g.fillAll(col::grey); }
 void SpreekbuisEditor::resized() {
     content->setTransform(juce::AffineTransform::scale((float) getWidth() / W));
     proc.state.setProperty("uiW", getWidth(), nullptr);
@@ -866,7 +919,7 @@ void SpreekbuisEditor::timerCallback() {
     if (k.typing && now() > typedUntil) { k.typing = false; k.typed.clear(); }
     content->refresh();
 }
-void SpreekbuisEditor::showPage(int page) { content->setPage(page); }
+void SpreekbuisEditor::showPage(int page) { content->setPage(page); content->lineGlide.init = false; }   // (no glide in a still picture)
 void SpreekbuisEditor::tickForTest() { content->refresh(); }
 void SpreekbuisEditor::typeForTest(const juce::String& t) { content->karaoke.typed = t; content->karaoke.typing = t.isNotEmpty(); typedUntil = now() + 60; }
 
